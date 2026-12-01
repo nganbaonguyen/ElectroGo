@@ -12,7 +12,7 @@
 // Biến môi trường:
 //   GITHUB_TOKEN        bắt buộc, quyền ghi Releases (ở máy: đặt trong scripts/build.local.env; GitHub Actions có sẵn)
 //   DEPLOY_STATIC_URL   bắt buộc (CI: biến repo; máy: scripts/build.local.env)
-//   OTA_MANDATORY=true  bản bắt buộc: app áp dụng ngay thay vì chờ lần mở sau
+//   OTA_MANDATORY=true  đánh dấu bản bắt buộc (hiện mọi bản đều áp dụng ngay nên gần như không khác)
 //   OTA_ROLLOUT=20      chỉ phát cho 20% người dùng
 //   OTA_PLATFORMS=ios   chỉ phát một nền tảng (mặc định ios,android)
 //   OTA_BRANCH          tên nhánh (CI truyền vào; ở máy lấy nhánh git hiện tại)

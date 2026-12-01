@@ -2,7 +2,7 @@
 
 Mỗi skill nằm trong một thư mục riêng và file bên trong luôn tên `SKILL.md` (bắt buộc). **Tên thư mục chính là tên skill.**
 
-## 5 skill
+## 6 skill
 
 ```
 +---------------------+---------------------+------------------------------+-------------------------------+
@@ -26,6 +26,10 @@ Mỗi skill nằm trong một thư mục riêng và file bên trong luôn tên `
 |                     |                     | hành lại host, build         | tích LIVE, build host, bảng   |
 |                     |                     | apk/aab/ipa, app Release     | lỗi phát hành                 |
 |                     |                     | không tải được mini app      |                               |
++---------------------+---------------------+------------------------------+-------------------------------+
+| ota-cicd            | /ota-cicd           | Phát bản OTA cho JS của      | pnpm code-push-live, nhánh    |
+|                     |                     | host, setup hoặc sửa CI/CD   | release, chặn khi đổi native, |
+|                     |                     | và OTA                       | rollback, bảng lỗi            |
 +---------------------+---------------------+------------------------------+-------------------------------+
 ```
 
@@ -67,6 +71,16 @@ Mỗi skill nằm trong một thư mục riêng và file bên trong luôn tên `
 +----------------------------------------------------+-----------------------------------------------------+
 | App Release trên máy thật không tải được mini app  | release-deploy, mục "Lỗi thường gặp"                |
 +----------------------------------------------------+-----------------------------------------------------+
+| Phát bản cập nhật OTA cho JS của app host (không   | ota-cicd, mục "Phát một bản OTA"                    |
+| qua store)                                         |                                                     |
++----------------------------------------------------+-----------------------------------------------------+
+| Setup lại CI/CD và OTA, hoặc CI/OTA báo lỗi        | ota-cicd, mục "Setup từ đầu" và "Lỗi thường gặp"    |
++----------------------------------------------------+-----------------------------------------------------+
+| Đổi phần native (thư viện native, quyền) khi đã có | ota-cicd, mục "Khi đổi phần native"                 |
+| OTA                                                |                                                     |
++----------------------------------------------------+-----------------------------------------------------+
+| Bản OTA vừa phát bị lỗi, cần tắt                   | ota-cicd, mục "Rollback"                            |
++----------------------------------------------------+-----------------------------------------------------+
 ```
 
 ## Hệ thống chạy ra sao (tóm tắt một dòng)
@@ -79,10 +93,11 @@ Host (app React Native thật) + mini app (repo riêng, gắn bằng git submodu
 2. `add-mini-app` và `sync-submodules`: làm việc hằng ngày với mini app.
 3. `run-ios`: khi cần chạy hoặc sửa lỗi.
 4. `release-deploy`: khi cần đưa bản mới cho người dùng (upload bundle, build apk/aab/ipa).
+5. `ota-cicd`: khi phát bản cập nhật OTA cho JS của host, hoặc làm việc với CI/CD.
 
 ## Quy ước khi sửa tài liệu skill
 
-**BẮT BUỘC, đọc trước khi sửa bất kỳ file nào ở đây.** Đây là chuẩn chung cho cả 6 file và file giai-thich-chi-tiet.md. Mỗi `SKILL.md` chỉ ghi thêm phần riêng của nó (mục "Ghi chú cho người sửa file này" ở cuối file), không lặp lại chuẩn này.
+**BẮT BUỘC, đọc trước khi sửa bất kỳ file nào ở đây.** Đây là chuẩn chung cho cả 7 file và file giai-thich-chi-tiet.md. Mỗi `SKILL.md` chỉ ghi thêm phần riêng của nó (mục "Ghi chú cho người sửa file này" ở cuối file), không lặp lại chuẩn này.
 
 ### 1. Nội dung phải đúng với repo
 
@@ -95,6 +110,7 @@ Host (app React Native thật) + mini app (repo riêng, gắn bằng git submodu
   - thao tác submodule: `sync-submodules`
   - lỗi build, lệnh chạy máy ảo: `run-ios`
   - phát hành: upload bundle lên web phân phối, tích LIVE, build .apk/.aab/.ipa của host: `release-deploy`
+  - CI/CD (GitHub Actions) và OTA cho JS của host: `ota-cicd`
 
 ### 2. Bảng: luôn kẻ khung, không dùng bảng markdown
 

@@ -22,7 +22,8 @@ description: Phát hành ElectroGo: upload bundle mini app (.tar) lên web phân
 |                        | các ô, Build app host, Lỗi thường gặp                                          |
 +------------------------+--------------------------------------------------------------------------------+
 | Skill liên quan        | electrogo-superapp (kiến trúc, quy tắc), run-ios (chạy máy ảo),                |
-|                        | sync-submodules (đưa code mini app lên host)                                   |
+|                        | sync-submodules (đưa code mini app lên host), ota-cicd (OTA cho JS của host,   |
+|                        | CI/CD)                                                                         |
 +------------------------+--------------------------------------------------------------------------------+
 | Chi tiết vì sao        | electrogo-superapp/giai-thich-chi-tiet.md, mục 13A                             |
 +------------------------+--------------------------------------------------------------------------------+
@@ -57,6 +58,10 @@ App không "nhìn thấy" checkbox. Tích LIVE chỉ đổi một trường tron
 +========================================+====================+============================================+
 | Đổi code, đổi bản của một mini app     | Không              | pnpm build trong mini app, upload .tar lên |
 |                                        |                    | web, tích LIVE                             |
++----------------------------------------+--------------------+--------------------------------------------+
+| Đổi code JS của app host (Home, màn    | Không (OTA)        | pnpm code-push-live trên nhánh             |
+| hình, logic chung)                     |                    | release/v<phiên bản app>, xem skill        |
+|                                        |                    | ota-cicd                                   |
 +----------------------------------------+--------------------+--------------------------------------------+
 | Rollback mini app về bản cũ            | Không              | Tích LIVE ở bản cũ rồi Lưu                 |
 +----------------------------------------+--------------------+--------------------------------------------+
@@ -177,6 +182,10 @@ Module phải khai báo trước (nút "Khai báo module"); `work` và `sale` đ
 ```
 
 ## Build app host
+
+App host đã có OTA (skill ota-cicd): versionName phải bằng binaryVersion trong ota.config.json, và sau mỗi
+lần build bản app mới gửi lên store phải chạy pnpm ota:fingerprint rồi commit (thứ tự đầy đủ: ota-cicd,
+mục "Khi đổi phần native").
 
 Chạy ở thư mục gốc ElectroGo. Kết quả nằm trong `build/release/` (đã được .gitignore), tên dạng `ElectroGo-<versionName>-<versionCode>`.
 
@@ -327,6 +336,7 @@ Sau đó mỗi lần upload bundle, tick LIVE hoặc xóa phiên bản trên web
 Đọc trước README.md, mục "Quy ước khi sửa tài liệu skill". Riêng file này:
 
 - Biến môi trường, tên script, đường dẫn phải đối chiếu scripts/build-android.sh, scripts/build-ios.sh, scripts/deploy-url.sh, src/app/deploy.ts và rspack.config.mjs. API đối chiếu server/apps.js, server/packages.js, server/bundles.js của web-deployment-apk.
+- OTA cho JS của host (CodePush, GitHub Releases) chỉ ghi ở skill ota-cicd; ở đây chỉ trỏ tới.
 - Web phân phối nằm ngoài repo ElectroGo (/Users/ngannguyenbao/web-deployment-apk). Đổi API hoặc cách lưu dữ liệu ở đó thì sửa mục "Web phân phối" và bảng API.
 - Lý do thiết kế và các lỗi đã gặp giải thích sâu ở giai-thich-chi-tiet.md, mục 13A. Ở đây chỉ ghi cách làm và cách sửa lỗi.
 - Địa chỉ web trong app là địa chỉ LAN; chưa có https, chưa có đăng nhập cho web, chưa ký bundle. Ghi vào "Câu hỏi còn mở" của electrogo-superapp, không ghi như đã hoàn thiện.

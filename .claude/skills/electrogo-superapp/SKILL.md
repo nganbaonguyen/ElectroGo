@@ -534,6 +534,7 @@ Quy ước bắt buộc:
 
 5. Host chưa đọc version trong manifest để kiểm tra tương thích: không có minHostVersion, nên host cũ vẫn nạp bản LIVE mới và có thể lỗi nếu bản đó cần thư viện native mới. Hiện phải tự canh thứ tự (host trước, tích LIVE sau). manifest.ts của mini app (id, tên, icon, version) cũng chưa ai đọc; danh sách ô trên Home gõ cứng ở src/features/home/data/miniApps.ts.
 6. Chạy mini app độc lập hoàn toàn (clone riêng, không có host) chưa hỗ trợ: script build/start còn đòi host ở hai cấp trên, và package.json của mini app chưa có devDependencies (Re.Pack, rspack...).
+7. OTA của host (skill ota-cicd): bản OTA chưa ký số; thư viện @bravemobile/react-native-code-push ghi hỗ trợ React Native 0.77 đến 0.86 trong khi dự án là 0.88.1 (Android đã chạy được, iOS chưa thử trên máy thật); GitHub Releases chưa phải CDN cho production lớn.
 
 ## Ghi chú cho người sửa file này
 

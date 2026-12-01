@@ -10,11 +10,11 @@
 | Khác gì SKILL.md  | SKILL.md là tài liệu làm việc (setup, quy tắc). File này giải thích vì sao, hoạt     |
 |                   | động thế nào, kèm câu hỏi phỏng vấn và gợi ý trả lời                                 |
 +-------------------+--------------------------------------------------------------------------------------+
-| Gồm hai phần      | Phần I (mục 1 đến 13B): dự án ElectroGo. Phần II (mục 14 đến 27): kiến thức React    |
+| Gồm hai phần      | Phần I (mục 1 đến 13C): dự án ElectroGo. Phần II (mục 14 đến 27): kiến thức React    |
 |                   | Native chung, đã sửa từ ghi chú cá nhân                                              |
 +-------------------+--------------------------------------------------------------------------------------+
-| Cách đọc          | Hỏi về dự án: mục 1, 3, 4, 7, 9, 10, 13A, 13B. Hỏi về React Native chung: đọc mục    |
-|                   | 14 trước, rồi theo chủ đề trong mục lục                                              |
+| Cách đọc          | Hỏi về dự án: mục 1, 3, 4, 7, 9, 10, 13A, 13B, 13C. Hỏi về React Native chung: đọc   |
+|                   | mục 14 trước, rồi theo chủ đề trong mục lục                                          |
 +-------------------+--------------------------------------------------------------------------------------+
 | Tìm nhanh một mục | Cmd+Shift+O rồi gõ số mục hoặc tên mục                                               |
 +-------------------+--------------------------------------------------------------------------------------+
@@ -54,6 +54,8 @@
 +------+------------+------------------------------------------------------------------------+
 | I    | 13B        | Firebase Crashlytics: setup từng bước, lỗi đã gặp, câu hỏi             |
 +------+------------+------------------------------------------------------------------------+
+| I    | 13C        | CI/CD và OTA cho app host: CodePush, GitHub Releases, lỗi đã gặp       |
++------+------------+------------------------------------------------------------------------+
 | II   | 14         | Bảng sửa nhanh: ghi chú gốc cần chỉnh                                  |
 +------+------------+------------------------------------------------------------------------+
 | II   | 15         | React cơ bản: lifecycle, hooks, useEffect, memo                        |
@@ -84,7 +86,7 @@
 +------+------------+------------------------------------------------------------------------+
 ```
 
-# PHẦN I. DỰ ÁN ELECTROGO (mục 1 đến 13B)
+# PHẦN I. DỰ ÁN ELECTROGO (mục 1 đến 13C)
 
 ## 1. Câu trả lời ngắn: nói được trong 30 giây và 2 phút
 
@@ -1671,6 +1673,179 @@ Quy ước trình bày:
 - Câu hỏi viết dạng "Hỏi", câu trả lời gợi ý viết dạng "Đáp" (nói được trong 20 đến 30 giây).
 - Chỗ nào liên quan đến dự án ElectroGo thì có dòng "Trong ElectroGo".
 
+## 13C. CI/CD và OTA cho app host: vì sao làm vậy
+
+Mục này giải thích thiết kế CI/CD và OTA của app host, đã dựng và thử ngày 27/11/2026. Các bước làm, lệnh và
+bảng lỗi nằm ở skill ota-cicd; ở đây chỉ giải thích vì sao.
+
+### 13C.1 Bài toán
+
+Mini app đã cập nhật được không qua store (file tar, tích LIVE, mục 13A). Nhưng JS của chính host (Home, màn
+loading, header, logic chung) nằm trong bundle đóng gói sẵn trong app, sửa một dòng cũng phải build và phát
+hành lại lên store. OTA (over-the-air) giải quyết phần này: app tự tải bundle JS mới của host rồi chạy bằng
+nó. Phần native vẫn phải qua store, xem mục 23.4.
+
+### 13C.2 Chọn thư viện
+
+```
++--------------------------+----------------------------------------+--------------------------------------+
+| Phương án                | Ưu                                     | Nhược                                |
++==========================+========================================+======================================+
+| CodePush của Microsoft   | Quen thuộc, nhiều tài liệu             | Đã ngừng cùng App Center từ          |
+| (App Center)             |                                        | 31/03/2025, không dùng được          |
++--------------------------+----------------------------------------+--------------------------------------+
+| Expo EAS Update          | Ổn định, có dashboard                  | Gắn với hệ Expo, dự án là React      |
+|                          |                                        | Native CLI + Re.Pack                 |
++--------------------------+----------------------------------------+--------------------------------------+
+| hot-updater              | Đang phát triển mạnh                   | Cần backend (Supabase, Cloudflare,   |
+|                          |                                        | AWS, Firebase); plugin Re.Pack cũ    |
+|                          |                                        | hơn bản chính                        |
++--------------------------+----------------------------------------+--------------------------------------+
+| @bravemobile/react-nativ | API giống CodePush, không cần server,  | Ghi hỗ trợ React Native 0.77 đến     |
+| e-code-push (chọn)       | tự chọn nơi lưu, native là TurboModule | 0.86, dự án là 0.88.1 nên phải tự    |
+|                          |                                        | thử                                  |
++--------------------------+----------------------------------------+--------------------------------------+
+```
+
+Kết quả thử: Android (máy ảo, bản Release) nhận và áp dụng được bản OTA 1.0.1 và 1.0.2, kiểm tra hash khớp.
+iOS đã build bundle và phát bản OTA nhưng chưa thử trên máy thật.
+
+### 13C.3 Lưu bản OTA ở đâu
+
+```
++--------------------------+----------------------------------------+--------------------------------------+
+| Nơi lưu                  | Vì sao (không) chọn                    | Ghi chú                              |
++==========================+========================================+======================================+
+| GitHub Releases của repo | Repo public nên app tải không cần đăng | Release cố định ota-live,            |
+| ElectroGo (chọn)         | nhập; CI ghi bằng GITHUB_TOKEN có sẵn; | prerelease, không đánh dấu latest    |
+|                          | không cần thêm dịch vụ                 |                                      |
++--------------------------+----------------------------------------+--------------------------------------+
+| GitHub Pages             | Không chọn: server/pages.js của web    | Đang dùng cho bundle mini app        |
+| electrogo-bundles        | phân phối đẩy lại nhánh gh-pages bằng  |                                      |
+|                          | git push --force một commit, sẽ xóa    |                                      |
+|                          | mất file OTA                           |                                      |
++--------------------------+----------------------------------------+--------------------------------------+
+| S3, Cloudflare R2        | Không chọn lúc này: thêm tài khoản và  | Hợp lý khi lên production thật       |
+|                          | khóa bí mật                            |                                      |
++--------------------------+----------------------------------------+--------------------------------------+
+```
+
+Mỗi lần phát tạo hai loại file: gói zip đặt tên theo hash nội dung (không bao giờ ghi đè), và file lịch sử
+history-<nền tảng>-live-<bản app>.json (ghi đè mỗi lần). App chỉ đọc file lịch sử của đúng phiên bản app đang
+chạy, nên app 1.0 không bao giờ nhận bản OTA dành cho app 1.1.
+
+### 13C.4 Nhánh và lúc nào phát
+
+Ban đầu OTA tự chạy khi push lên nhánh release. Sau đó đổi thành chỉ phát khi chạy pnpm code-push-live (hoặc
+bấm Run workflow trên GitHub), vì người phát muốn tự quyết thời điểm. CI vẫn chạy typecheck và test ở mọi
+PR và push vào develop, release/**.
+
+Tên nhánh release mang phiên bản app (release/v1.0.0) để không nhầm bản OTA đang nhắm vào app nào.
+
+### 13C.5 Các lớp chặn trước khi phát
+
+```
++----------------------------+-----------------------------------------------------------------------------+
+| Lớp chặn trong release.mjs | Chặn chuyện gì                                                              |
++============================+=============================================================================+
+| Tên nhánh release/v<x.y.z> | Phát nhầm cho phiên bản app khác. Phiên bản trong tên nhánh phải khớp       |
+|                            | binaryVersion của ota.config.json                                           |
++----------------------------+-----------------------------------------------------------------------------+
+| Dấu vân tay native         | JS mới cần code native mà app đã cài không có (app sẽ sập). Tính từ file    |
+|                            | git theo dõi trong ios/, android/ và dependencies; khác giá trị đã ghi thì  |
+|                            | dừng                                                                        |
++----------------------------+-----------------------------------------------------------------------------+
+| DEPLOY_STATIC_URL https    | Địa chỉ web phân phối được DefinePlugin nhúng vào bundle lúc build. Bundle  |
+|                            | OTA thiếu biến này sẽ nạp mini app từ địa chỉ dev (10.0.2.2:9001) và lỗi    |
+|                            | trên máy thật                                                               |
++----------------------------+-----------------------------------------------------------------------------+
+| GITHUB_TOKEN               | Upload thất bại giữa chừng                                                  |
++----------------------------+-----------------------------------------------------------------------------+
+```
+
+### 13C.6 Phía app
+
+```
++--------------------------------+-------------------------------------------------------------------------+
+| Quyết định                     | Vì sao                                                                  |
++================================+=========================================================================+
+| checkFrequency MANUAL, tự gọi  | Cần tiến trình tải và trạng thái để vẽ thanh cập nhật. MANUAL vẫn báo   |
+| CodePush.sync                  | "app chạy ổn" (notifyAppReady) để chống rollback nhầm                   |
++--------------------------------+-------------------------------------------------------------------------+
+| Kiểm tra khi mở app và khi     | Người dùng để app chạy nền nhiều ngày vẫn nhận bản mới                  |
+| quay lại từ nền                |                                                                         |
++--------------------------------+-------------------------------------------------------------------------+
+| installMode IMMEDIATE          | Người dùng yêu cầu không phải bấm "Cập nhật". Đánh đổi: app khởi động   |
+|                                | lại vài giây sau khi mở nếu có bản mới; thường rơi vào lúc vừa mở app   |
++--------------------------------+-------------------------------------------------------------------------+
+| Chế độ dev không bọc CodePush  | JS lấy từ dev server; jest không có phần native. Thay vào đó có menu    |
+|                                | dev "Xem thử thanh cập nhật OTA"                                        |
++--------------------------------+-------------------------------------------------------------------------+
+| Dòng phiên bản ở màn Hồ sơ     | Biết máy đang chạy bản OTA nào khi người dùng báo lỗi                   |
++--------------------------------+-------------------------------------------------------------------------+
+| Rollback tự động của CodePush  | Bản mới sập trước khi báo chạy ổn thì lần mở sau quay về bản trước và   |
+|                                | bỏ qua bản đó                                                           |
++--------------------------------+-------------------------------------------------------------------------+
+```
+
+### 13C.7 Lỗi thật đã gặp khi dựng
+
+```
++------------------------------+--------------------------------------+------------------------------------+
+| Lỗi                          | Nguyên nhân                          | Bài học                            |
++==============================+======================================+====================================+
+| Job OTA đỏ: thiếu            | Repo chưa đặt Variable               | Biến công khai thì để mặc định     |
+| DEPLOY_STATIC_URL            |                                      | ngay trong workflow                |
++------------------------------+--------------------------------------+------------------------------------+
+| code-push.config.ts not      | CLI mặc định tìm .ts, file thật là   | Lần thử trên máy chỉ chạy lệnh     |
+| found                        | .js                                  | bundle (không cần cấu hình) nên    |
+|                              |                                      | không lộ lỗi                       |
++------------------------------+--------------------------------------+------------------------------------+
+| App Release sập khi mở:      | Thư viện CommonJS:                   | Nhánh chỉ chạy ở Release thì       |
+| CheckFrequency of undefined  | require(...).default là undefined    | typecheck và test không bắt được;  |
+|                              |                                      | phải chạy bản Release trên máy ảo  |
++------------------------------+--------------------------------------+------------------------------------+
+| Mất build/release (apk, ipa) | CLI xóa sạch thư mục output, mặc     | Luôn chỉ định thư mục riêng        |
+|                              | định build/                          |                                    |
++------------------------------+--------------------------------------+------------------------------------+
+| Gradle đứng khi tải NDK 28   | Thư viện có C++ không ghi ndkVersion | Ép ndkVersion của dự án cho mọi    |
+|                              |                                      | thư viện                           |
++------------------------------+--------------------------------------+------------------------------------+
+| Hai lần chạy đè nhau         | Chạy code-push-live ở hai terminal   | Mỗi lần chạy một thư mục riêng;    |
+|                              | cùng lúc                             | vẫn nên chạy một lần mỗi lúc       |
++------------------------------+--------------------------------------+------------------------------------+
+| Vẫn phải bấm Cập nhật sau    | Cách cài do JS đang chạy trên máy    | Đổi hành vi cập nhật chỉ có tác    |
+| khi đổi sang tự cập nhật     | quyết định                           | dụng từ bản OTA sau                |
++------------------------------+--------------------------------------+------------------------------------+
+```
+
+### 13C.8 Câu hỏi phỏng vấn
+
+Hỏi: OTA cập nhật được gì, không được gì?
+Đáp: Chỉ JS bundle và ảnh. Thêm thư viện native, đổi quyền, icon phải phát hành app mới. ElectroGo chặn bằng
+dấu vân tay native: phần native đổi thì lệnh phát OTA dừng.
+
+Hỏi: Làm sao bản OTA cho app 1.0 không rơi vào app 1.1?
+Đáp: Lịch sử phát hành tách theo phiên bản app (một file cho mỗi bản app), app chỉ đọc file của chính nó. Thêm
+vào đó tên nhánh release phải khớp binaryVersion.
+
+Hỏi: Bản OTA lỗi thì sao?
+Đáp: Nếu sập trước khi báo chạy ổn, CodePush tự quay về bản trước. Nếu chạy được nhưng sai logic, tắt bản đó
+bằng update-history --enable false: máy đang chạy bản đó buộc quay về bản còn bật gần nhất.
+
+Hỏi: OTA khác gì cập nhật mini app bằng Module Federation?
+Đáp: OTA thay cả bundle của host; Module Federation nạp từng mini app lúc người dùng mở. Hai cách dùng cùng
+nhau: mini app qua web phân phối, host qua OTA.
+
+### 13C.9 Điểm yếu còn lại
+
+- Bản OTA chưa ký số: ai có token ghi được repo là đẩy được JS chạy trong app người dùng.
+- File trên GitHub Releases không qua CDN chuyên dụng; ổn cho quy mô nhỏ, production lớn nên dùng S3/R2 + CDN.
+- Thư viện chưa ghi hỗ trợ React Native 0.88; iOS chưa thử trên máy thật.
+- Tự khởi động lại ngay có thể làm mất thao tác đang dở nếu người dùng vừa mở app đã nhập liệu.
+- iOS và Android có thể lệch số bản (đợt thử: iOS có 1.0.3, Android dừng ở 1.0.2) nếu một nền tảng phát lỗi;
+  nội dung vẫn cùng một commit.
+
 ## 14. Bảng sửa nhanh: những chỗ ghi chú gốc cần chỉnh
 
 Ghi chú gốc có chỗ trộn kiến thức web với React Native, có chỗ đã lỗi thời. Đọc bảng này
@@ -2914,8 +3089,8 @@ So sánh với ElectroGo:
 
 Hai cách có thể dùng cùng nhau.
 
-Trong ElectroGo: cập nhật mini app đi qua web phân phối (upload tar, tích LIVE), không dùng OTA của store; xem
-mục 13A.
+Trong ElectroGo dùng cả hai: mini app đi qua web phân phối (upload tar, tích LIVE, mục 13A); JS của host
+đi qua OTA bằng @bravemobile/react-native-code-push, một bản tiếp nối CodePush không cần server (mục 13C).
 
 ## 24. Kiến trúc và Super App
 
@@ -3287,6 +3462,9 @@ Quan trọng: chỉ nói con số thật. Ví dụ mẫu trong ghi chú gốc (5
   @react-native-firebase), ios/Podfile, AppDelegate.swift, android/build.gradle, android/app/build.gradle hoặc
   src/shared/monitoring/crashlytics.ts thì sửa mục 13B và Phần F của SKILL.md. Khi nâng Firebase lên bản 27, cập nhật
   13B.6 và 13B.7.
+- Mục 13C giải thích CI/CD và OTA của host (dựng ngày 27/11/2026). Đổi src/app/ota.tsx, code-push.config.js,
+  scripts/ota/*.mjs, .github/workflows/*.yml hoặc ota.config.json thì sửa mục 13C và skill ota-cicd. Các
+  bước làm chỉ ghi ở ota-cicd, ở đây chỉ giải thích vì sao.
 - Mục 13A giải thích hệ phát hành (web phân phối, LIVE, build host, GitHub Pages ở 13A.8). Đổi src/app/deploy.ts,
   remotes.ts, scripts/build-*.sh, scripts/deploy-url.sh, server/pages.js hoặc API của web thì sửa mục 13A, bảng
   lỗi ở mục 8 và skill release-deploy. Các bước làm chỉ ghi ở release-deploy, ở đây chỉ giải thích vì sao.
