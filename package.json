@@ -10,6 +10,8 @@
     "test": "jest",
     "subs": "bash scripts/pull-subs.sh",
     "start:dev": "react-native start",
+    "start:work": "pnpm --dir packages/electro-go-work start:module",
+    "start:sale": "pnpm --dir packages/electro-go-sale start:module",
     "solo:work": "pnpm --dir packages/electro-go-work solo",
     "solo:sale": "pnpm --dir packages/electro-go-sale solo",
     "build:android": "bash scripts/build-android.sh",
