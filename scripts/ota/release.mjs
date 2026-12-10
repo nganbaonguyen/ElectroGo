@@ -20,6 +20,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
+import {printAvatar} from './avatar.mjs';
 import {nativeFingerprint, readOtaConfig, ROOT} from './native-fingerprint.mjs';
 
 const require = createRequire(import.meta.url);
@@ -141,7 +142,10 @@ for (const platform of platforms) {
   ]);
 }
 
-console.log(`\n✓ Đã phát OTA ${appVersion} (${platforms.join(', ')}). App nhận ở lần mở hoặc quay lại app kế tiếp.`);
+const green = text => (process.env.NO_COLOR ? text : `\x1b[1;32m${text}\x1b[0m`);
+console.log(green(`\n✔ SUCCESSFULLY! Đã phát OTA ${appVersion} cho bản app ${binary} (${platforms.join(', ')}).`));
+console.log('App nhận ở lần mở hoặc quay lại app kế tiếp.');
+printAvatar(path.join(ROOT, 'src/assets/images/avatar.jpg'));
 if (process.env.GITHUB_STEP_SUMMARY) {
   fs.appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
