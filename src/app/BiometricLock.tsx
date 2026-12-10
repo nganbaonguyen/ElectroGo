@@ -8,7 +8,11 @@ import {colors, radius, spacing, typography} from '../shared/theme';
 
 const RELOCK_AFTER_MS = 30_000;
 
-export default function BiometricLock() {
+type Props = {
+  hold?: boolean;
+};
+
+export default function BiometricLock({hold = false}: Props) {
   const {ready, enabled, label} = useBiometrics();
   const insets = useSafeAreaInsets();
   const [locked, setLocked] = useState(true);
@@ -38,7 +42,7 @@ export default function BiometricLock() {
   }, []);
 
   useEffect(() => {
-    if (!ready) {
+    if (!ready || hold) {
       return;
     }
     if (enabled) {
@@ -46,7 +50,7 @@ export default function BiometricLock() {
     } else {
       setLocked(false);
     }
-  }, [ready, enabled, unlock]);
+  }, [ready, hold, enabled, unlock]);
 
   useEffect(() => {
     if (!enabled) {
@@ -67,7 +71,7 @@ export default function BiometricLock() {
     return () => sub.remove();
   }, [enabled, unlock]);
 
-  if (!locked || !ready) {
+  if (!locked || !ready || hold || !enabled) {
     return null;
   }
 

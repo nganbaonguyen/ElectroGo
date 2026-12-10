@@ -33,7 +33,11 @@ const OTA_RESULT_TEXT: Record<OtaCheckResult, string> = {
  * Điều hướng gốc của super app.
  * Hiện dùng state đơn giản; khi mini app cần nhiều màn hình thì thay bằng react-navigation.
  */
-export default function RootNavigator() {
+type RootNavigatorProps = {
+  onSplashFinish?: () => void;
+};
+
+export default function RootNavigator({onSplashFinish}: RootNavigatorProps) {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<TabKey>('home');
   const [miniApp, setMiniApp] = useState<MiniAppItem | null>(null);
@@ -41,7 +45,10 @@ export default function RootNavigator() {
   const [showSearch, setShowSearch] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
-  const hideSplash = useCallback(() => setShowSplash(false), []);
+  const hideSplash = useCallback(() => {
+    setShowSplash(false);
+    onSplashFinish?.();
+  }, [onSplashFinish]);
   const versionText = useAppVersionText();
 
   const onPressScan = () => Alert.alert('Quét mã', 'Tính năng đang được phát triển');

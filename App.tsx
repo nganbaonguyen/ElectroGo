@@ -5,7 +5,7 @@
  * @format
  */
 
-import React from 'react';
+import React, {useCallback, useState} from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import BiometricLock from './src/app/BiometricLock';
 import RootNavigator from './src/app/RootNavigator';
@@ -15,11 +15,13 @@ import {initMonitoring} from './src/shared/monitoring/crashlytics';
 initMonitoring();
 
 function App() {
+  const [splashDone, setSplashDone] = useState(false);
+  const onSplashFinish = useCallback(() => setSplashDone(true), []);
+
   return (
     <SafeAreaProvider>
-      <RootNavigator />
-      {/* Màn khóa sinh trắc học phủ lên trên cùng khi người dùng bật ở Cài đặt */}
-      <BiometricLock />
+      <RootNavigator onSplashFinish={onSplashFinish} />
+      <BiometricLock hold={!splashDone} />
     </SafeAreaProvider>
   );
 }
