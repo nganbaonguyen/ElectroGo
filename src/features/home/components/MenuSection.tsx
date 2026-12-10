@@ -7,10 +7,12 @@ import MiniAppGrid from './MiniAppGrid';
 type Props = {
   section: HomeSection;
   onPressItem: (item: HomeItem) => void;
+  /** Xem MiniAppGrid: các ô hiện lần lượt kể từ thứ tự này. */
+  popInFrom?: number;
 };
 
 /** Một nhóm menu: tiêu đề và lưới ô trong một thẻ trắng. */
-export default function MenuSection({section, onPressItem}: Props) {
+export default function MenuSection({section, onPressItem, popInFrom}: Props) {
   return (
     <View style={[styles.card, shadow]}>
       <View style={styles.titleRow}>
@@ -22,6 +24,7 @@ export default function MenuSection({section, onPressItem}: Props) {
         onPressItem={onPressItem}
         accent={section.accent}
         accentBg={section.accentBg}
+        popInFrom={popInFrom}
       />
     </View>
   );

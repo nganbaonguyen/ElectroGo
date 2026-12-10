@@ -1,5 +1,7 @@
-import {filterEntries, normalizeText} from '../src/features/home/screens/SearchScreen';
-import {SEARCH_ENTRIES} from '../src/features/home/data/miniApps';
+import {filterSections, normalizeText} from '../src/features/home/screens/SearchScreen';
+import {HOME_SECTIONS} from '../src/features/home/data/miniApps';
+
+const keys = (query: string) => filterSections(HOME_SECTIONS, query).flatMap(s => s.items.map(i => i.key));
 
 describe('tìm kiếm chức năng', () => {
   it('bỏ dấu tiếng Việt', () => {
@@ -7,18 +9,24 @@ describe('tìm kiếm chức năng', () => {
   });
 
   it('gõ không dấu vẫn ra kết quả có dấu', () => {
-    expect(filterEntries(SEARCH_ENTRIES, 'cham cong').map(e => e.item.key)).toContain('work-attendance');
-    expect(filterEntries(SEARCH_ENTRIES, 'luong').map(e => e.item.key)).toContain('work-payslip');
+    expect(keys('cham cong')).toContain('work-attendance');
+    expect(keys('luong')).toContain('work-payslip');
   });
 
-  it('khớp theo tên nhóm', () => {
-    const keys = filterEntries(SEARCH_ENTRIES, 'ban hang').map(e => e.item.key);
-    expect(keys).toContain('sale-orders');
-    expect(keys).not.toContain('work-payslip');
+  it('khớp tên nhóm thì giữ cả nhóm, nhóm không khớp bị bỏ', () => {
+    const result = filterSections(HOME_SECTIONS, 'ban hang');
+    expect(result.map(s => s.key)).toEqual(['sale']);
+    expect(result[0].items).toHaveLength(HOME_SECTIONS.find(s => s.key === 'sale')!.items.length);
+  });
+
+  it('chỉ giữ nhóm còn ô khớp', () => {
+    const result = filterSections(HOME_SECTIONS, 'don hang');
+    expect(result.map(s => s.key)).toEqual(['sale']);
+    expect(result[0].items.map(i => i.key)).toEqual(['sale-orders']);
   });
 
   it('từ khóa rỗng trả hết, từ khóa lạ trả rỗng', () => {
-    expect(filterEntries(SEARCH_ENTRIES, '  ')).toHaveLength(SEARCH_ENTRIES.length);
-    expect(filterEntries(SEARCH_ENTRIES, 'zzzz')).toHaveLength(0);
+    expect(filterSections(HOME_SECTIONS, '  ')).toHaveLength(HOME_SECTIONS.length);
+    expect(filterSections(HOME_SECTIONS, 'zzzz')).toHaveLength(0);
   });
 });

@@ -2,6 +2,8 @@ import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@react-native-vector-icons/ionicons/static';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import PulseRings from '../shared/components/PulseRings';
+import ScanIcon from '../shared/components/ScanIcon';
 import {colors, radius, shadow, spacing, typography} from '../shared/theme';
 import {TABS, TabItem, TabKey} from './tabs';
 
@@ -49,12 +51,15 @@ export default function BottomTabBar({
         </View>
       </View>
 
+      {/* Sóng lan tỏa phía sau nút quét (vẽ trước nút để nút luôn nằm trên) */}
+      <PulseRings size={SCAN_SIZE} color={colors.primaryLight} />
+
       <Pressable
         onPress={onPressScan}
         accessibilityRole="button"
         accessibilityLabel="Quét mã"
         style={({pressed}) => [styles.scan, pressed && styles.scanPressed]}>
-        <Ionicons name="scan-outline" size={30} color={colors.textOnPrimary} />
+        <ScanIcon size={30} color={colors.textOnPrimary} />
       </Pressable>
     </View>
   );

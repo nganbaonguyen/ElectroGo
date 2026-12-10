@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 import {Ionicons} from '@react-native-vector-icons/ionicons/static';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {colors, radius, shadow, spacing, typography} from '../../../shared/theme';
-import {SEARCH_ENTRIES, SearchEntry} from '../data/miniApps';
-import {HomeItem, isMiniApp} from '../types';
+import {colors, GUTTER, radius, spacing, typography} from '../../../shared/theme';
+import MenuSection from '../components/MenuSection';
+import {HOME_SECTIONS} from '../data/miniApps';
+import {HomeItem, HomeSection} from '../types';
 
 type Props = {
   onClose: () => void;
@@ -32,15 +33,22 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
-/** Lọc các ô theo từ khóa (tên ô hoặc tên nhóm); từ khóa rỗng thì trả hết. */
-export function filterEntries(entries: SearchEntry[], query: string): SearchEntry[] {
+/**
+ * Lọc các nhóm menu theo từ khóa: giữ ô có tên khớp; từ khóa khớp tên nhóm thì giữ cả nhóm.
+ * Nhóm không còn ô nào thì bỏ. Từ khóa rỗng trả hết.
+ */
+export function filterSections(sections: HomeSection[], query: string): HomeSection[] {
   const q = normalizeText(query);
   if (q === '') {
-    return entries;
+    return sections;
   }
-  return entries.filter(
-    e => normalizeText(e.item.label).includes(q) || normalizeText(e.sectionTitle).includes(q),
-  );
+  return sections
+    .map(section =>
+      normalizeText(section.title).includes(q)
+        ? section
+        : {...section, items: section.items.filter(item => normalizeText(item.label).includes(q))},
+    )
+    .filter(section => section.items.length > 0);
 }
 
 /** Tìm nhanh các chức năng trên Home. Mở là hiện bàn phím, kết quả lọc ngay khi gõ. */
@@ -48,7 +56,8 @@ export default function SearchScreen({onClose, onSelect}: Props) {
   const insets = useSafeAreaInsets();
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const [query, setQuery] = useState('');
-  const results = useMemo(() => filterEntries(SEARCH_ENTRIES, query), [query]);
+  const sections = useMemo(() => filterSections(HOME_SECTIONS, query), [query]);
+  const total = sections.reduce((n, section) => n + section.items.length, 0);
 
   // Nút Back của Android đóng màn tìm kiếm thay vì thoát app
   useEffect(() => {
@@ -100,36 +109,26 @@ export default function SearchScreen({onClose, onSelect}: Props) {
         keyboardDismissMode="on-drag"
         contentContainerStyle={[styles.list, {paddingBottom: insets.bottom + spacing.xl}]}>
         <Text style={styles.heading}>
-          {query.trim() === '' ? 'Tất cả chức năng' : `${results.length} kết quả`}
+          {query.trim() === '' ? 'Tất cả chức năng' : `${total} kết quả`}
         </Text>
 
-        {results.length === 0 ? (
+        {sections.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="search-outline" size={40} color={colors.textSecondary} />
             <Text style={styles.emptyTitle}>Không tìm thấy “{query.trim()}”</Text>
             <Text style={styles.emptyHint}>Thử gõ tên khác, ví dụ “lương” hoặc “đơn hàng”.</Text>
           </View>
         ) : (
-          <View style={styles.card}>
-            {results.map(({item, sectionTitle, accent, accentBg}, i) => (
-              <Pressable
-                key={item.key}
-                onPress={() => onSelect(item)}
-                accessibilityRole="button"
-                accessibilityLabel={`${item.label}, ${sectionTitle}`}
-                style={({pressed}) => [styles.row, i > 0 && styles.divider, pressed && styles.pressed]}>
-                <View style={[styles.tile, {backgroundColor: accentBg}]}>
-                  <Ionicons name={item.icon} size={20} color={accent} />
-                </View>
-                <View style={styles.rowText}>
-                  <Text style={styles.label}>{item.label}</Text>
-                  <Text style={styles.section}>{sectionTitle}</Text>
-                </View>
-                {!isMiniApp(item) && <Text style={styles.soon}>Sắp ra mắt</Text>}
-                <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-              </Pressable>
-            ))}
-          </View>
+          sections.map((section, i) => (
+            <View key={section.key} style={styles.section}>
+              {/* Ô icon hiện lần lượt (nảy lên) từ trên xuống qua các nhóm */}
+              <MenuSection
+                section={section}
+                onPressItem={onSelect}
+                popInFrom={sections.slice(0, i).reduce((n, s2) => n + s2.items.length, 0)}
+              />
+            </View>
+          ))
         )}
       </ScrollView>
     </View>
@@ -160,17 +159,9 @@ const styles = StyleSheet.create({
   },
   input: {flex: 1, ...typography.body, color: colors.textPrimary, paddingVertical: 0},
   cancel: {...typography.body, color: colors.textOnPrimary, fontWeight: '600'},
-  list: {padding: spacing.lg},
-  heading: {...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm, marginLeft: spacing.xs},
-  card: {backgroundColor: colors.surface, borderRadius: radius.md, overflow: 'hidden', ...shadow},
-  row: {flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, paddingHorizontal: spacing.lg},
-  divider: {borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.background},
-  pressed: {backgroundColor: colors.background},
-  tile: {width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center'},
-  rowText: {flex: 1, marginLeft: spacing.md},
-  label: {...typography.body, fontWeight: '600', color: colors.textPrimary},
-  section: {...typography.caption, color: colors.textSecondary},
-  soon: {...typography.caption, color: colors.textSecondary, marginRight: spacing.sm},
+  list: {paddingHorizontal: GUTTER, paddingTop: spacing.lg},
+  heading: {...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm, marginLeft: spacing.md},
+  section: {marginBottom: spacing.lg},
   empty: {alignItems: 'center', paddingTop: spacing.xxl * 2, gap: spacing.sm},
   emptyTitle: {...typography.title, color: colors.textPrimary, textAlign: 'center'},
   emptyHint: {...typography.body, color: colors.textSecondary, textAlign: 'center'},
