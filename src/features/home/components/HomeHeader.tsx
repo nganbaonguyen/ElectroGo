@@ -69,8 +69,8 @@ export default function HomeHeader({
         </View>
 
         <View style={styles.actions}>
-          <IconButton icon="⚙️" label="Cài đặt" onPress={onPressSettings} />
-          <IconButton icon="🔍" label="Tìm kiếm" onPress={onPressSearch} />
+          <IconButton icon="settings-outline" label="Cài đặt" onPress={onPressSettings} />
+          <IconButton icon="search-outline" label="Tìm kiếm" onPress={onPressSearch} />
         </View>
       </View>
 

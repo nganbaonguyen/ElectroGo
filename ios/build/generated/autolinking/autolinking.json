@@ -122,6 +122,31 @@
         }
       }
     },
+    "react-native-keychain": {
+      "root": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-keychain",
+      "name": "react-native-keychain",
+      "platforms": {
+        "ios": {
+          "podspecPath": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-keychain/RNKeychain.podspec",
+          "version": "11.0.0",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-keychain/android",
+          "packageImportPath": "import com.oblador.keychain.KeychainPackage;",
+          "packageInstance": "new KeychainPackage()",
+          "buildTypes": [],
+          "libraryName": "RNKeychainSpec",
+          "componentDescriptors": [],
+          "cmakeListsPath": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-keychain/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "react-native-safe-area-context": {
       "root": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-safe-area-context",
       "name": "react-native-safe-area-context",

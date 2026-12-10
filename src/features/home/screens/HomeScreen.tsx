@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import FadeInView from '../../../shared/components/FadeInView';
 import {colors, GUTTER, spacing} from '../../../shared/theme';
@@ -12,31 +12,30 @@ import SummaryCard from '../components/SummaryCard';
 import {MOCK_USER} from '../data/currentUser';
 import {BANNERS, NEWS, SUMMARY} from '../data/homeContent';
 import {HOME_SECTIONS, QUICK_ACTIONS} from '../data/miniApps';
-import {HomeItem, isMiniApp, MiniAppItem} from '../types';
+import {HomeItem} from '../types';
 
 type Props = {
-  onOpenMiniApp: (item: MiniAppItem) => void;
+  /** Bấm một ô: host quyết định mở mini app hay báo "sắp ra mắt" (dùng chung với màn Tìm kiếm). */
+  onPressItem: (item: HomeItem) => void;
   onPressAvatar?: () => void;
+  onPressSettings?: () => void;
+  onPressSearch?: () => void;
 };
 
-export default function HomeScreen({onOpenMiniApp, onPressAvatar}: Props) {
+export default function HomeScreen({onPressItem, onPressAvatar, onPressSettings, onPressSearch}: Props) {
   const insets = useSafeAreaInsets();
-
-  // Ô có mini app thì mở; ô chưa có thì báo "sắp ra mắt".
-  const onPressItem = (item: HomeItem) => {
-    if (isMiniApp(item)) {
-      onOpenMiniApp(item);
-    } else {
-      Alert.alert(item.label, 'Tính năng sắp ra mắt');
-    }
-  };
 
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Nền xanh phía trên: kéo xuống quá đầu trang vẫn thấy xanh, không lộ nền sáng */}
         <View style={styles.overscroll} />
-        <HomeHeader user={MOCK_USER} onPressAvatar={onPressAvatar} />
+        <HomeHeader
+          user={MOCK_USER}
+          onPressAvatar={onPressAvatar}
+          onPressSettings={onPressSettings}
+          onPressSearch={onPressSearch}
+        />
 
         <FadeInView index={0} style={[styles.block, styles.floating]}>
           <SummaryCard data={SUMMARY} />

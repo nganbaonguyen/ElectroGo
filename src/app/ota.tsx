@@ -71,8 +71,13 @@ export function useOtaState(): OtaState {
 
 let CodePush: any = null; // nạp trong withOta: chế độ dev và jest không có phần native
 
-function sync() {
+/** Kết quả một lần kiểm tra thủ công (nút "Kiểm tra cập nhật" ở Cài đặt). */
+export type OtaCheckResult = 'up-to-date' | 'updating' | 'error' | 'dev' | 'busy';
+
+/** `onResult` (tuỳ chọn) nhận kết quả đầu tiên của lần kiểm tra; không gọi thì chỉ cập nhật trạng thái cho thanh cập nhật. */
+function sync(onResult?: (result: OtaCheckResult) => void) {
   if (!CodePush || state.phase === 'downloading' || state.phase === 'installing') {
+    onResult?.(CodePush ? 'busy' : 'dev');
     return;
   }
   const S = CodePush.SyncStatus;
@@ -86,6 +91,7 @@ function sync() {
       switch (status) {
         case S.DOWNLOADING_PACKAGE:
           setState({phase: 'downloading', progress: 0});
+          onResult?.('updating');
           break;
         case S.INSTALLING_UPDATE:
           setState({phase: 'installing', progress: 1});
@@ -102,6 +108,7 @@ function sync() {
           if (state.phase !== 'ready') {
             setState({phase: 'idle', progress: 0});
           }
+          onResult?.(status === S.UNKNOWN_ERROR ? 'error' : 'up-to-date');
           break;
       }
     },
@@ -112,7 +119,16 @@ function sync() {
     },
   ).catch(() => {
     // Lỗi mạng...: thử lại ở lần quay lại app kế tiếp
+    onResult?.('error');
   });
+}
+
+/**
+ * Kiểm tra bản OTA ngay (nút ở Cài đặt). Có bản mới thì tải và tự khởi động lại như lần kiểm tra tự động.
+ * Chế độ dev không có OTA nên trả 'dev'.
+ */
+export function checkOtaUpdate(): Promise<OtaCheckResult> {
+  return new Promise(resolve => sync(resolve));
 }
 
 /** Áp dụng bản đã tải ngay: khởi động lại JS (nút "Cập nhật" trên thanh cập nhật). */

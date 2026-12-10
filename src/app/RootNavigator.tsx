@@ -1,8 +1,9 @@
 import React, {ComponentType, useCallback, useEffect, useState} from 'react';
 import {Alert, StatusBar, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {HomeScreen, MINI_APP_NAMES, MiniAppItem, MOCK_USER} from '../features/home';
+import {HomeItem, HomeScreen, isMiniApp, MINI_APP_NAMES, MiniAppItem, MOCK_USER, SearchScreen} from '../features/home';
 import {ProfileScreen} from '../features/profile';
+import {SettingsScreen} from '../features/settings';
 import {SplashScreen} from '../features/splash';
 import MiniAppErrorBoundary from '../shared/components/MiniAppErrorBoundary';
 import MiniAppErrorView from '../shared/components/MiniAppErrorView';
@@ -13,12 +14,20 @@ import {reportMiniAppError} from '../shared/monitoring/crashlytics';
 import {colors} from '../shared/theme';
 import BottomTabBar from './BottomTabBar';
 import OtaUpdateBanner from './OtaUpdateBanner';
-import {useAppVersionText} from './ota';
+import {checkOtaUpdate, OtaCheckResult, useAppVersionText} from './ota';
 import {loadMiniApp, MiniAppProps} from './remotes';
 import {TABS, TabKey} from './tabs';
 
 // Dữ liệu mẫu; sau này lấy từ API/store (feature notifications).
 const MOCK_BADGES: Partial<Record<TabKey, number>> = {notifications: 12};
+
+const OTA_RESULT_TEXT: Record<OtaCheckResult, string> = {
+  'up-to-date': 'Bạn đang dùng bản mới nhất',
+  updating: 'Có bản mới, đang tải. App sẽ tự khởi động lại',
+  error: 'Không kiểm tra được, kiểm tra mạng rồi thử lại',
+  dev: 'Chế độ dev không có cập nhật OTA',
+  busy: 'Đang cập nhật, vui lòng chờ',
+};
 
 /**
  * Điều hướng gốc của super app.
@@ -29,11 +38,23 @@ export default function RootNavigator() {
   const [tab, setTab] = useState<TabKey>('home');
   const [miniApp, setMiniApp] = useState<MiniAppItem | null>(null);
   const [showProfile, setShowProfile] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const hideSplash = useCallback(() => setShowSplash(false), []);
   const versionText = useAppVersionText();
 
   const onPressScan = () => Alert.alert('Quét mã', 'Tính năng đang được phát triển');
+
+  // Ô có mini app thì mở; ô chưa có thì báo "sắp ra mắt". Dùng chung cho Home và Tìm kiếm.
+  const openItem = (item: HomeItem) => {
+    if (isMiniApp(item)) {
+      setShowSearch(false);
+      setMiniApp(item);
+    } else {
+      Alert.alert(item.label, 'Tính năng sắp ra mắt');
+    }
+  };
 
   // Mini app chiếm toàn màn hình, không hiện thanh tab.
   if (miniApp !== null) {
@@ -54,6 +75,29 @@ export default function RootNavigator() {
     );
   }
 
+  // Tìm kiếm chiếm toàn màn hình, mở từ nút kính lúp ở Home.
+  if (showSearch) {
+    return <SearchScreen onClose={() => setShowSearch(false)} onSelect={openItem} />;
+  }
+
+  // Cài đặt chiếm toàn màn hình, mở từ nút bánh răng ở Home.
+  if (showSettings) {
+    return (
+      <SettingsScreen
+        user={MOCK_USER}
+        onClose={() => setShowSettings(false)}
+        onOpenProfile={() => {
+          setShowSettings(false);
+          setShowProfile(true);
+        }}
+        versionText={versionText}
+        onCheckUpdate={async () => OTA_RESULT_TEXT[await checkOtaUpdate()]}
+        // Chưa có feature đăng nhập (features/auth): tạm quay về Home. Khi có auth thì xóa phiên và về màn đăng nhập.
+        onLogout={() => setShowSettings(false)}
+      />
+    );
+  }
+
   const current = TABS.find(t => t.key === tab)!;
 
   return (
@@ -63,8 +107,10 @@ export default function RootNavigator() {
       <View style={styles.content}>
         {tab === 'home' ? (
           <HomeScreen
-            onOpenMiniApp={setMiniApp}
+            onPressItem={openItem}
             onPressAvatar={() => setShowProfile(true)}
+            onPressSettings={() => setShowSettings(true)}
+            onPressSearch={() => setShowSearch(true)}
           />
         ) : (
           <PlaceholderScreen title={current.label} icon={current.iconActive} />

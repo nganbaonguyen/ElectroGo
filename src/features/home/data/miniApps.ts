@@ -82,3 +82,16 @@ export const HOME_SECTIONS: HomeSection[] = [
     items: byKey(['util-support', 'util-news', 'util-feedback', 'util-guide']),
   },
 ];
+
+/** Một kết quả có thể tìm được: ô trên Home kèm nhóm chứa nó. */
+export type SearchEntry = {item: HomeItem; sectionTitle: string; accent: string; accentBg: string};
+
+/** Toàn bộ ô trên Home (theo thứ tự nhóm) để màn Tìm kiếm lọc. */
+export const SEARCH_ENTRIES: SearchEntry[] = HOME_SECTIONS.flatMap(section =>
+  section.items.map(item => ({
+    item,
+    sectionTitle: section.title,
+    accent: section.accent,
+    accentBg: section.accentBg,
+  })),
+);

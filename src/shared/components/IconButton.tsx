@@ -1,9 +1,10 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text} from 'react-native';
+import {Pressable, StyleSheet} from 'react-native';
+import {Ionicons} from '@react-native-vector-icons/ionicons/static';
 import {colors} from '../theme';
 
 type Props = {
-  icon: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string; // đọc bằng screen reader
   onPress?: () => void;
 };
@@ -17,7 +18,7 @@ export default function IconButton({icon, label, onPress}: Props) {
       accessibilityLabel={label}
       hitSlop={8}
       style={({pressed}) => [styles.button, pressed && styles.pressed]}>
-      <Text style={styles.icon}>{icon}</Text>
+      <Ionicons name={icon} size={20} color={colors.textOnPrimary} />
     </Pressable>
   );
 }
@@ -34,5 +35,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: {opacity: 0.7},
-  icon: {fontSize: 17},
 });
