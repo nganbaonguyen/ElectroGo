@@ -7,8 +7,8 @@
 #   ElectroGo-<versionName>-<versionCode>.aab   upload lên Google Play Console
 #
 # Biến môi trường (tùy chọn):
-#   ELECTROGO_VERSION_CODE   số nguyên, phải tăng mỗi lần đưa lên Google Play (mặc định 1)
-#   ELECTROGO_VERSION_NAME   chuỗi hiển thị, ví dụ 1.0.3 (mặc định 1.0)
+#   ELECTROGO_VERSION_CODE   số nguyên, phải tăng mỗi lần đưa lên Google Play (mặc định 5)
+#   ELECTROGO_VERSION_NAME   chuỗi hiển thị, ví dụ 1.0.3 (mặc định 1.0.1)
 #   ELECTROGO_ABIS           kiến trúc CPU, mặc định armeabi-v7a,arm64-v8a (điện thoại thật)
 #   ELECTROGO_KEYSTORE, ELECTROGO_KEYSTORE_PASSWORD, ELECTROGO_KEY_ALIAS, ELECTROGO_KEY_PASSWORD
 #                            khóa ký release. Không có thì ký bằng debug.keystore (xem cảnh báo cuối).
@@ -47,8 +47,8 @@ if [ -z "${ANDROID_HOME:-}" ] && [ ! -f android/local.properties ]; then
   fi
 fi
 
-VERSION_NAME="${ELECTROGO_VERSION_NAME:-1.0}"
-VERSION_CODE="${ELECTROGO_VERSION_CODE:-1}"
+VERSION_NAME="${ELECTROGO_VERSION_NAME:-1.0.1}"
+VERSION_CODE="${ELECTROGO_VERSION_CODE:-5}"
 
 echo "==> Build release APK + AAB (versionName $VERSION_NAME, versionCode $VERSION_CODE)"
 # Chỉ build module app (:app:). Không ghi rõ thì Gradle chạy cả bước kiểm tra tài nguyên của từng thư viện và lỗi.

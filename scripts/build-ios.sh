@@ -11,8 +11,8 @@
 #                                  ad-hoc            như trên, dùng chứng chỉ Distribution
 #                                  app-store-connect upload lên App Store Connect / TestFlight
 #                                                    (cần chứng chỉ Distribution và Bundle ID đã tạo trên Apple)
-#   ELECTROGO_VERSION_NAME       hiển thị, ví dụ 1.0.3 (mặc định 1.0)
-#   ELECTROGO_VERSION_CODE       build number, phải tăng mỗi lần upload App Store Connect (mặc định 1)
+#   ELECTROGO_VERSION_NAME       hiển thị, ví dụ 1.0.3 (mặc định 1.0.1)
+#   ELECTROGO_VERSION_CODE       build number, phải tăng mỗi lần upload App Store Connect (mặc định 5)
 #   ELECTROGO_IOS_BUNDLE_ID      ghi đè Bundle ID (mặc định giữ giá trị trong Xcode project)
 #
 # Xcode cần đăng nhập Apple ID của team (Xcode > Settings > Accounts) để tự tạo provisioning profile.
@@ -46,8 +46,8 @@ fi
 
 TEAM="$ELECTROGO_IOS_TEAM_ID"
 METHOD="${ELECTROGO_IOS_EXPORT_METHOD:-development}"
-VERSION_NAME="${ELECTROGO_VERSION_NAME:-1.0}"
-VERSION_CODE="${ELECTROGO_VERSION_CODE:-1}"
+VERSION_NAME="${ELECTROGO_VERSION_NAME:-1.0.1}"
+VERSION_CODE="${ELECTROGO_VERSION_CODE:-5}"
 
 OUT="$ROOT/build/release"
 WORK="$OUT/.ios"
