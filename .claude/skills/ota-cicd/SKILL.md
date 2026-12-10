@@ -199,13 +199,13 @@ Thử nhanh không cần đẩy bản thật: chạy app dev, mở menu dev (Cmd
 Đổi ios/, android/, thư viện native, hoặc dependencies trong package.json thì lệnh OTA từ chối, vì JS mới cần
 code native mà app đã cài không có. Làm theo thứ tự:
 
-1. Tạo nhánh release/v1.1.0 từ develop.
-2. Sửa binaryVersion trong ota.config.json thành 1.1.
-3. Build app: ELECTROGO_VERSION_NAME=1.1 pnpm build:android (và build:ios), tăng ELECTROGO_VERSION_CODE.
+1. Tạo nhánh release/v1.0.1 từ develop.
+2. Sửa binaryVersion trong ota.config.json thành 1.0.1.
+3. Build app: ELECTROGO_VERSION_NAME=1.0.1 pnpm build:android (và build:ios), tăng ELECTROGO_VERSION_CODE.
 4. pnpm ota:fingerprint, commit ota.config.json, push.
-5. Phát hành app lên store. Từ đó pnpm code-push-live trên release/v1.1.0 chỉ nhắm người dùng app 1.1.
+5. Phát hành app lên store. Từ đó pnpm code-push-live trên release/v1.0.1 chỉ nhắm người dùng app 1.0.1.
 
-Người dùng còn ở app 1.0 không nhận bản OTA của 1.1. Muốn sửa lỗi cho họ thì phát từ nhánh release/v1.0.0
+Người dùng còn ở app 1.0 không nhận bản OTA của 1.0.1. Muốn sửa lỗi cho họ thì phát từ nhánh release/v1.0.0
 (nhưng ota.config.json ở nhánh đó vẫn phải là 1.0).
 
 ## Rollback
