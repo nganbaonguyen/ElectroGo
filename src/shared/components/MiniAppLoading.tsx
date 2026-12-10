@@ -234,23 +234,30 @@ export default function MiniAppLoading({name, icon, done, onHidden, onClose, top
 /** Vầng sáng tròn mềm: chồng nhiều vòng đồng tâm mờ để giả hiệu ứng blur (không cần thư viện gradient). */
 function Glow({size, color, strength}: {size: number; color: string; strength: number}) {
   return (
-    <View style={{width: size, height: size, alignItems: 'center', justifyContent: 'center'}}>
+    <View style={[glowStyles.box, {width: size, height: size}]}>
       {[1, 0.82, 0.64, 0.46, 0.3].map(k => (
         <View
           key={k}
-          style={{
-            position: 'absolute',
-            width: size * k,
-            height: size * k,
-            borderRadius: (size * k) / 2,
-            backgroundColor: color,
-            opacity: strength,
-          }}
+          style={[
+            glowStyles.ring,
+            {
+              width: size * k,
+              height: size * k,
+              borderRadius: (size * k) / 2,
+              backgroundColor: color,
+              opacity: strength,
+            },
+          ]}
         />
       ))}
     </View>
   );
 }
+
+const glowStyles = StyleSheet.create({
+  box: {alignItems: 'center', justifyContent: 'center'},
+  ring: {position: 'absolute'},
+});
 
 const ring = {
   position: 'absolute' as const,

@@ -4,18 +4,12 @@ import {AccessibilityInfo, Animated, Easing, StyleSheet} from 'react-native';
 type Props = {
   size: number;
   color: string;
-  /** Số vòng sóng chạy lệch nhau đều trong một chu kỳ. */
   rings?: number;
 };
 
 const CYCLE_MS = 2400;
 const MAX_SCALE = 1.7;
 
-/**
- * Các vòng sóng lan tỏa từ tâm nút ra ngoài rồi tan dần (hiệu ứng radar), đặt phía sau nút.
- * Chỉ vẽ vòng đơn sắc, không đổ bóng, nên không dính lỗi viền tối của Android khi đổi độ mờ.
- * Bật "Giảm chuyển động" của hệ thống thì không hiện.
- */
 export default function PulseRings({size, color, rings = 2}: Props) {
   const progress = React.useRef(Array.from({length: rings}, () => new Animated.Value(0))).current;
 

@@ -12,18 +12,11 @@ type Props = {
   user: {employeeId: string; fullName: string; avatar?: ImageSourcePropType; avatarUri?: string};
   onClose: () => void;
   onOpenProfile: () => void;
-  /** Dòng phiên bản, ví dụ "Phiên bản 1.0(v7) · LIVE" (host truyền vào). */
   versionText: string;
-  /** Kiểm tra bản OTA; trả chuỗi kết quả để hiện cho người dùng. */
   onCheckUpdate: () => Promise<string>;
-  /** Đăng xuất (host xử lý). */
   onLogout: () => void;
 };
 
-/**
- * Cài đặt, gồm 3 khối: thẻ cá nhân (mở hồ sơ), Thông báo, Cài đặt chung (kiểm tra cập nhật, đăng xuất),
- * và dòng phiên bản ở cuối.
- */
 export default function SettingsScreen({user, onClose, onOpenProfile, versionText, onCheckUpdate, onLogout}: Props) {
   const insets = useSafeAreaInsets();
   const [checking, setChecking] = useState(false);
@@ -52,7 +45,6 @@ export default function SettingsScreen({user, onClose, onOpenProfile, versionTex
     }
   };
 
-  // Bật: tạo khóa rồi xác thực thử. Tắt: bắt xác thực trước để người khác cầm máy không tắt được.
   const toggleBiometric = async (next: boolean) => {
     if (bioBusy) {
       return;
@@ -82,7 +74,6 @@ export default function SettingsScreen({user, onClose, onOpenProfile, versionTex
     <View style={[styles.container, {paddingTop: insets.top}]}>
       <MiniAppHeader title="Cài đặt" onBack={onClose} />
       <ScrollView contentContainerStyle={[styles.content, {paddingBottom: insets.bottom + spacing.xl}]}>
-        {/* Thẻ cá nhân */}
         <Pressable
           onPress={onOpenProfile}
           accessibilityRole="button"
@@ -98,7 +89,6 @@ export default function SettingsScreen({user, onClose, onOpenProfile, versionTex
           <Ionicons name="chevron-forward" size={20} color={colors.primaryLight} />
         </Pressable>
 
-        {/* Thông báo */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Thông báo</Text>
           <Row
@@ -108,7 +98,6 @@ export default function SettingsScreen({user, onClose, onOpenProfile, versionTex
           />
         </View>
 
-        {/* Cài đặt chung */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Cài đặt</Text>
           <View style={styles.row}>
@@ -152,7 +141,7 @@ type RowProps = {
   note?: string;
   onPress: () => void;
   right?: React.ReactNode;
-  divider?: boolean; // vạch ngăn với dòng phía trên
+  divider?: boolean;
 };
 
 function Row({icon, label, note, onPress, right, divider}: RowProps) {

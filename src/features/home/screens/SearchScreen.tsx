@@ -18,11 +18,9 @@ import {HomeItem, HomeSection} from '../types';
 
 type Props = {
   onClose: () => void;
-  /** Chọn một kết quả: host đóng màn tìm kiếm rồi mở mini app (hoặc báo sắp ra mắt). */
   onSelect: (item: HomeItem) => void;
 };
 
-/** Bỏ dấu tiếng Việt và viết thường để gõ "cham cong" vẫn ra "Chấm công". */
 export function normalizeText(text: string): string {
   return text
     .normalize('NFD')
@@ -33,10 +31,6 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
-/**
- * Lọc các nhóm menu theo từ khóa: giữ ô có tên khớp; từ khóa khớp tên nhóm thì giữ cả nhóm.
- * Nhóm không còn ô nào thì bỏ. Từ khóa rỗng trả hết.
- */
 export function filterSections(sections: HomeSection[], query: string): HomeSection[] {
   const q = normalizeText(query);
   if (q === '') {
@@ -51,7 +45,6 @@ export function filterSections(sections: HomeSection[], query: string): HomeSect
     .filter(section => section.items.length > 0);
 }
 
-/** Tìm nhanh các chức năng trên Home. Mở là hiện bàn phím, kết quả lọc ngay khi gõ. */
 export default function SearchScreen({onClose, onSelect}: Props) {
   const insets = useSafeAreaInsets();
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
@@ -59,7 +52,6 @@ export default function SearchScreen({onClose, onSelect}: Props) {
   const sections = useMemo(() => filterSections(HOME_SECTIONS, query), [query]);
   const total = sections.reduce((n, section) => n + section.items.length, 0);
 
-  // Nút Back của Android đóng màn tìm kiếm thay vì thoát app
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       onClose();
@@ -121,7 +113,6 @@ export default function SearchScreen({onClose, onSelect}: Props) {
         ) : (
           sections.map((section, i) => (
             <View key={section.key} style={styles.section}>
-              {/* Ô icon hiện lần lượt (nảy lên) từ trên xuống qua các nhóm */}
               <MenuSection
                 section={section}
                 onPressItem={onSelect}

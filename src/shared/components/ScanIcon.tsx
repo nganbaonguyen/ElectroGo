@@ -7,10 +7,6 @@ type Props = {
   color: string;
 };
 
-/**
- * Biểu tượng quét mã có động: khung bốn góc và một vạch sáng chạy lên xuống bên trong, như đang quét.
- * Người dùng bật "Giảm chuyển động" của hệ thống thì vạch đứng yên ở giữa.
- */
 export default function ScanIcon({size = 30, color}: Props) {
   const sweep = React.useRef(new Animated.Value(0)).current;
 
@@ -37,7 +33,6 @@ export default function ScanIcon({size = 30, color}: Props) {
     };
   }, [sweep]);
 
-  // Vạch chạy trong phần ruột của khung (cách mép khoảng 28% cỡ icon)
   const travel = size * 0.24;
   const translateY = sweep.interpolate({inputRange: [0, 1], outputRange: [-travel, travel]});
 
@@ -45,17 +40,12 @@ export default function ScanIcon({size = 30, color}: Props) {
     <View style={{width: size, height: size}}>
       <Ionicons name="scan-outline" size={size} color={color} />
       <View style={styles.center} pointerEvents="none">
-        <Animated.View style={{alignItems: 'center', justifyContent: 'center', transform: [{translateY}]}}>
-          {/* Vệt sáng mờ rộng hơn nằm sau vạch, tạo cảm giác phát sáng */}
+        <Animated.View style={[styles.sweep, {transform: [{translateY}]}]}>
           <View
-            style={{
-              position: 'absolute',
-              width: size * 0.66,
-              height: size * 0.2,
-              borderRadius: size,
-              backgroundColor: color,
-              opacity: 0.22,
-            }}
+            style={[
+              styles.band,
+              {width: size * 0.66, height: size * 0.2, borderRadius: size, backgroundColor: color},
+            ]}
           />
           <View
             style={{
@@ -72,5 +62,7 @@ export default function ScanIcon({size = 30, color}: Props) {
 }
 
 const styles = StyleSheet.create({
+  sweep: {alignItems: 'center', justifyContent: 'center'},
+  band: {position: 'absolute', opacity: 0.22},
   center: {...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center'},
 });

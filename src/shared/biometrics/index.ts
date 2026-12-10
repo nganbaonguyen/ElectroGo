@@ -1,24 +1,10 @@
 import {useEffect, useSyncExternalStore} from 'react';
 
-/**
- * Khóa app bằng sinh trắc học (Face ID / Touch ID / vân tay).
- * Cách làm: lưu một mục trong Keychain (iOS) / Keystore (Android) được bảo vệ bằng sinh trắc học.
- *   - Có mục này  = đang bật khóa.
- *   - Đọc mục này = hệ điều hành tự hiện hộp xác thực; đọc được nghĩa là xác thực thành công.
- * Không lưu dữ liệu nhạy cảm nào, mục chỉ là "cái khóa" để buộc hệ điều hành hỏi sinh trắc học.
- *
- * Thư viện native (react-native-keychain) nạp lười và bọc try/catch: bản app cũ chưa có phần native,
- * chế độ dev trên máy chưa build lại, hay jest đều chỉ coi như "thiết bị không hỗ trợ" chứ không văng lỗi.
- */
-
 const SERVICE = 'electrogo.biometric-lock';
 
 export type BiometricState = {
-  /** Đã đọc xong trạng thái ban đầu */
   ready: boolean;
-  /** Thiết bị có và đã cài sinh trắc học, và app có phần native */
   supported: boolean;
-  /** Tên hiển thị: "Face ID", "Touch ID", "Vân tay"... */
   label: string;
   enabled: boolean;
 };
@@ -75,7 +61,6 @@ function init(): Promise<void> {
   return initPromise;
 }
 
-/** Hiện hộp xác thực của hệ điều hành. true = xác thực thành công. */
 export async function authenticate(): Promise<boolean> {
   const Keychain = lib();
   if (!Keychain) {
@@ -88,11 +73,10 @@ export async function authenticate(): Promise<boolean> {
     });
     return result !== false;
   } catch {
-    return false; // người dùng hủy hoặc sai nhiều lần
+    return false;
   }
 }
 
-/** Bật khóa: tạo mục được bảo vệ rồi xác thực thử một lần để chắc chắn dùng được. Trả null nếu thành công, ngược lại là lý do. */
 export async function enableBiometricLock(): Promise<string | null> {
   const Keychain = lib();
   if (!Keychain || !state.supported) {
@@ -118,7 +102,6 @@ export async function enableBiometricLock(): Promise<string | null> {
   }
 }
 
-/** Tắt khóa. Gọi sau khi đã xác thực (host yêu cầu xác thực trước khi tắt). */
 export async function disableBiometricLock(): Promise<void> {
   try {
     await lib()?.resetGenericPassword({service: SERVICE});

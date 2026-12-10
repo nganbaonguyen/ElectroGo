@@ -1,23 +1,27 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {AppState, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {Animated, AppState, Easing, Image, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@react-native-vector-icons/ionicons/static';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {LOGO} from '../assets/images';
 import {authenticate, useBiometrics} from '../shared/biometrics';
 import {colors, radius, spacing, typography} from '../shared/theme';
 
-/** Ra nền quá bấy nhiêu giây rồi quay lại thì khóa lại (đổi app chớp nhoáng không bị hỏi lại). */
 const RELOCK_AFTER_MS = 30_000;
 
-/**
- * Màn khóa phủ toàn app khi bật khóa sinh trắc học: hiện lúc mở app và khi quay lại sau khi ra nền lâu.
- * Tự hiện hộp xác thực; hủy thì ở lại màn khóa với nút "Mở khóa" để thử lại.
- */
 export default function BiometricLock() {
   const {ready, enabled, label} = useBiometrics();
   const insets = useSafeAreaInsets();
-  const [locked, setLocked] = useState(true); // true từ đầu: không lộ nội dung trước khi biết có bật khóa không
+  const [locked, setLocked] = useState(true);
   const busy = useRef(false);
   const leftAt = useRef<number | null>(null);
+  const intro = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (locked) {
+      intro.setValue(0);
+      Animated.timing(intro, {toValue: 1, duration: 520, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true}).start();
+    }
+  }, [locked, intro]);
 
   const unlock = useCallback(async () => {
     if (busy.current) {
@@ -33,7 +37,6 @@ export default function BiometricLock() {
     }
   }, []);
 
-  // Đã biết trạng thái: không bật khóa thì mở luôn, bật thì hỏi sinh trắc học
   useEffect(() => {
     if (!ready) {
       return;
@@ -64,33 +67,50 @@ export default function BiometricLock() {
     return () => sub.remove();
   }, [enabled, unlock]);
 
-  if (!locked) {
+  if (!locked || !ready) {
     return null;
   }
+
+  const isFace = /face|khuôn/i.test(label);
 
   return (
     <View style={[styles.container, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
       <StatusBar barStyle="light-content" />
+      <View style={[styles.glow, styles.glowLarge]} />
+      <View style={[styles.glow, styles.glowSmall]} />
+
       <View style={styles.center}>
-        <View style={styles.badge}>
-          <Ionicons name="lock-closed" size={40} color={colors.textOnPrimary} />
+        <Animated.View
+          style={{
+            opacity: intro,
+            transform: [{scale: intro.interpolate({inputRange: [0, 1], outputRange: [0.8, 1]})}],
+          }}>
+          <View style={styles.logoGlow} />
+          <Image source={LOGO} style={styles.logo} accessibilityLabel="ElectroGo" />
+        </Animated.View>
+
+        <View style={styles.lockRow}>
+          <Ionicons name="lock-closed" size={16} color={colors.accent} />
+          <Text style={styles.title}>ElectroGo đang khóa</Text>
         </View>
-        <Text style={styles.title}>ElectroGo đang khóa</Text>
         {ready && enabled && <Text style={styles.hint}>Dùng {label} để tiếp tục</Text>}
       </View>
+
       {ready && enabled && (
         <Pressable
           onPress={unlock}
           accessibilityRole="button"
           accessibilityLabel={`Mở khóa bằng ${label}`}
           style={({pressed}) => [styles.button, pressed && styles.pressed]}>
-          <Ionicons name="finger-print" size={22} color={colors.primary} />
-          <Text style={styles.buttonText}>Mở khóa</Text>
+          <Ionicons name={isFace ? 'scan-outline' : 'finger-print'} size={24} color={colors.primary} />
+          <Text style={styles.buttonText}>Mở khóa bằng {label}</Text>
         </Pressable>
       )}
     </View>
   );
 }
+
+const LOGO_SIZE = 132;
 
 const styles = StyleSheet.create({
   container: {
@@ -98,20 +118,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     zIndex: 100,
     elevation: 100,
   },
+  glow: {position: 'absolute', borderRadius: radius.pill, backgroundColor: colors.primaryLight, opacity: 0.35},
+  glowLarge: {width: 320, height: 320, top: -120, right: -100},
+  glowSmall: {width: 200, height: 200, bottom: -70, left: -60},
   center: {flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md},
-  badge: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.onPrimarySoft,
-    borderWidth: 1,
-    borderColor: colors.onPrimaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoGlow: {
+    position: 'absolute',
+    alignSelf: 'center',
+    top: -26,
+    width: LOGO_SIZE + 52,
+    height: LOGO_SIZE + 52,
+    borderRadius: (LOGO_SIZE + 52) / 2,
+    backgroundColor: colors.primaryLight,
+    opacity: 0.45,
   },
+  logo: {width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: 32},
+  lockRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xl},
   title: {...typography.headline, color: colors.textOnPrimary},
   hint: {...typography.body, color: colors.onPrimaryMuted},
   button: {
@@ -119,7 +145,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     marginBottom: spacing.xxl,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.md + 2,
     paddingHorizontal: spacing.xxl,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
