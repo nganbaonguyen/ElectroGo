@@ -156,7 +156,9 @@ báo (không làm đỏ): PR đó khi lên nhánh release sẽ không phát OTA 
    pnpm ota:fingerprint                          # ghi nativeFingerprint vào ota.config.json, rồi commit
    ```
    Xong khi: file build/release/ElectroGo-1.0-<code>.apk có trong unzip -l dòng lib/arm64-v8a/libcodepush-binarypatch.so.
-9. Phát bản OTA đầu tiên (mục dưới) rồi kiểm tra trên máy: màn Hồ sơ hiện "Phiên bản 1.0 · Bản cập nhật 1.0.x".
+9. Phát bản OTA đầu tiên (mục dưới) rồi kiểm tra trên máy: màn Hồ sơ, dòng cuối ghi "Phiên bản 1.0(v1) · LIVE"
+   (v1 = bundle OTA 1.0.1 trên app 1.0; chưa nhận OTA ghi v0; chế độ dev ghi "Phiên bản 1.0 · DEV" vì không có
+   bundle). So số v với bản mới nhất trong history-<nền tảng>-live-<bản app>.json trên GitHub Releases.
 
 ## Phát một bản OTA
 
