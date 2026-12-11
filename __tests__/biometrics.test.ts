@@ -43,6 +43,11 @@ it('đọc lỗi mãi thì khóa lại, không bao giờ tự mở', async () =>
   expect(state).toMatchObject({ready: true, enabled: true, failed: true});
 });
 
+it('đã bật khóa mà sinh trắc học đang không dùng được thì vẫn khóa', async () => {
+  mockKeychain.getSupportedBiometryType.mockResolvedValue(null);
+  expect(await read(load())).toMatchObject({supported: false, enabled: true, failed: false});
+});
+
 it('chưa bật khóa thì không khóa', async () => {
   mockKeychain.hasGenericPassword.mockResolvedValue(false);
   expect(await read(load())).toMatchObject({enabled: false, failed: false});

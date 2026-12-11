@@ -11,15 +11,15 @@ type Props = {
 };
 
 export default function BiometricLock({hold = false}: Props) {
-  const {ready, enabled, label, failed} = useBiometrics();
+  const {ready, supported, enabled, label, failed} = useBiometrics();
   const insets = useSafeAreaInsets();
   const [locked, setLocked] = useState(true);
   const busy = useRef(false);
   const wentBackground = useRef(false);
   const lockedRef = useRef(locked);
   lockedRef.current = locked;
-  const failedRef = useRef(failed);
-  failedRef.current = failed;
+  const staleRef = useRef(false);
+  staleRef.current = failed || !supported;
   const intro = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function BiometricLock({hold = false}: Props) {
     }
     busy.current = true;
     try {
-      if (failedRef.current) {
+      if (staleRef.current) {
         const next = await reloadBiometrics();
         if (next.failed || !next.enabled) {
           return;
@@ -85,6 +85,12 @@ export default function BiometricLock({hold = false}: Props) {
   }
 
   const isFace = /face|khuôn/i.test(label);
+  let hint = `Dùng ${label} để tiếp tục`;
+  if (failed) {
+    hint = 'Không đọc được khóa. Bấm Mở khóa để thử lại, hoặc tắt hẳn app rồi mở lại.';
+  } else if (!supported) {
+    hint = 'Sinh trắc học đang không dùng được. Khóa rồi mở lại điện thoại bằng mật mã, hoặc kiểm tra vân tay/khuôn mặt trong cài đặt máy.';
+  }
 
   return (
     <View
@@ -108,9 +114,7 @@ export default function BiometricLock({hold = false}: Props) {
           <Ionicons name="lock-closed" size={16} color={colors.accent} />
           <Text style={styles.title}>ElectroGo đang khóa</Text>
         </View>
-        <Text style={styles.hint}>
-          {failed ? 'Không đọc được khóa. Bấm Mở khóa để thử lại, hoặc tắt hẳn app rồi mở lại.' : `Dùng ${label} để tiếp tục`}
-        </Text>
+        <Text style={styles.hint}>{hint}</Text>
       </View>
 
       <Pressable

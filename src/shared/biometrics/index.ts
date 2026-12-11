@@ -52,12 +52,13 @@ function labelOf(type: string | null): string {
 
 async function readState(): Promise<Partial<BiometricState>> {
   const Keychain = lib();
-  const type = Keychain ? await Keychain.getSupportedBiometryType() : null;
-  if (!Keychain || type === null) {
+  if (!Keychain) {
     return {supported: false, enabled: false};
   }
+  // `enabled` chỉ dựa vào khóa đã lưu: sinh trắc học đang tạm không dùng được (bị khóa do thử sai...) thì app vẫn phải khóa
   const enabled = await Keychain.hasGenericPassword({service: SERVICE});
-  return {supported: true, label: labelOf(type), enabled};
+  const type = await Keychain.getSupportedBiometryType();
+  return {supported: type !== null, label: labelOf(type), enabled};
 }
 
 function init(): Promise<void> {
