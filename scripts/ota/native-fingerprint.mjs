@@ -42,6 +42,13 @@ export function readOtaConfig() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const fingerprint = nativeFingerprint();
   if (process.argv.includes('--write')) {
+    const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '-z', 'ios', 'android'], {cwd: ROOT, encoding: 'utf8'})
+      .split('\0')
+      .filter(f => f && !IGNORED.some(re => re.test(f)));
+    if (untracked.length) {
+      console.error(`✗ Còn ${untracked.length} file native chưa được git theo dõi, git add chúng rồi chạy lại:\n  ${untracked.join('\n  ')}`);
+      process.exit(1);
+    }
     const config = readOtaConfig();
     config.nativeFingerprint = fingerprint;
     fs.writeFileSync(path.join(ROOT, 'ota.config.json'), JSON.stringify(config, null, 2) + '\n');
