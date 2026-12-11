@@ -1,7 +1,7 @@
 // "Dấu vân tay" phần native của app host: đổi thì bản JS mới có thể cần code native mà app đã cài không có,
 // nên KHÔNG được phát OTA, phải build và phát hành bản app mới.
 //
-// Gồm: nội dung mọi file git đang theo dõi trong ios/ và android/ (trừ file sinh tự động / riêng từng máy)
+// Gồm: nội dung mọi file git đang theo dõi trong ios/, android/ và patches/ (bản vá thư viện; trừ file sinh tự động)
 // và danh sách `dependencies` trong package.json (thư viện của host phần lớn có native; thêm thư viện JS thuần
 // vào host hiếm khi xảy ra, chặn nhầm vẫn an toàn hơn để lọt).
 //
@@ -19,7 +19,7 @@ const IGNORED = [/^ios\/build\//, /^ios\/\.xcode\.env\.local$/, /^android\/app\/
 
 export function nativeFingerprint() {
   const hash = createHash('sha256');
-  const files = execFileSync('git', ['ls-files', '-z', 'ios', 'android'], {cwd: ROOT, encoding: 'utf8'})
+  const files = execFileSync('git', ['ls-files', '-z', 'ios', 'android', 'patches'], {cwd: ROOT, encoding: 'utf8'})
     .split('\0')
     .filter(f => f && !IGNORED.some(re => re.test(f)))
     .sort();
@@ -42,7 +42,7 @@ export function readOtaConfig() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const fingerprint = nativeFingerprint();
   if (process.argv.includes('--write')) {
-    const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '-z', 'ios', 'android'], {cwd: ROOT, encoding: 'utf8'})
+    const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '-z', 'ios', 'android', 'patches'], {cwd: ROOT, encoding: 'utf8'})
       .split('\0')
       .filter(f => f && !IGNORED.some(re => re.test(f)));
     if (untracked.length) {

@@ -1,0 +1,43 @@
+diff --git a/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreAesGcm.kt b/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreAesGcm.kt
+index bb1262dd9836ba28d89cba3e41af5e746c850559..86d298ee377fc1d7ca379d3ea17785ef77baa829 100644
+--- a/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreAesGcm.kt
++++ b/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreAesGcm.kt
+@@ -128,6 +128,14 @@ class CipherStorageKeystoreAesGcm(
+ 
+         try {
+             key = extractGeneratedKey(safeAlias, level, retries)
++            // ElectroGo: khóa còn "mở" 5 giây sau lần xác thực gần nhất (kể cả mở khóa điện thoại), lúc đó giải mã được
++            // mà không hỏi gì. Khóa ứng dụng phải luôn hiện hộp sinh trắc học nên không thử giải mã ngầm.
++            if (requiresAuth) {
++                handler.askAccessPermissions(
++                    CryptoContext(safeAlias, key!!, password, username, CryptoOperation.DECRYPT)
++                )
++                return
++            }
+             val results = CipherStorage.DecryptionResult(
+                 decryptBytes(key, username), decryptBytes(key, password)
+             )
+diff --git a/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreRsaEcb.kt b/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreRsaEcb.kt
+index 785486227ba5b9e55ed0dcf8b6633bf50d3e6b73..98d81c8acb5542ca539a8ba52a48e2d7a31a7f1d 100644
+--- a/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreRsaEcb.kt
++++ b/android/src/main/java/com/oblador/keychain/cipherStorage/CipherStorageKeystoreRsaEcb.kt
+@@ -108,14 +108,11 @@ class CipherStorageKeystoreRsaEcb(reactContext: ReactApplicationContext) :
+         try {
+             // key is always NOT NULL otherwise GeneralSecurityException raised
+             key = extractGeneratedKey(safeAlias, level, retries)
+-
+-            val results =
+-                CipherStorage.DecryptionResult(
+-                    decryptBytes(key, username),
+-                    decryptBytes(key, password)
+-                )
+-
+-            handler.onDecrypt(results, null)
++            // ElectroGo: khóa còn "mở" 5 giây sau lần xác thực gần nhất (kể cả mở khóa điện thoại), lúc đó giải mã được
++            // mà không hỏi gì. Khóa ứng dụng phải luôn hiện hộp sinh trắc học nên không thử giải mã ngầm.
++            handler.askAccessPermissions(
++                CryptoContext(safeAlias, key!!, password, username, CryptoOperation.DECRYPT)
++            )
+         } catch (ex: UserNotAuthenticatedException) {
+             Log.d(LOG_TAG, "Unlock of keystore is needed. Error: ${ex.message}", ex)
+ 

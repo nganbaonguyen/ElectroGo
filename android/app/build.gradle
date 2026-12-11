@@ -91,7 +91,7 @@ def hasReleaseKey = releaseStorePath && file(releaseStorePath).exists()
 // Release mặc định chặn http thường. Thử bundle qua web trong mạng LAN (http://IP:8080): ELECTROGO_ALLOW_CLEARTEXT=1.
 // Bản phát hành thật nên dùng https và để tắt.
 def allowCleartext = signingProp('ELECTROGO_ALLOW_CLEARTEXT') == '1'
-def appVersionCode = (signingProp('ELECTROGO_VERSION_CODE') ?: '5').toString().toInteger()
+def appVersionCode = (signingProp('ELECTROGO_VERSION_CODE') ?: '6').toString().toInteger()
 def appVersionName = (signingProp('ELECTROGO_VERSION_NAME') ?: '1.0.1').toString()
 
 android {
