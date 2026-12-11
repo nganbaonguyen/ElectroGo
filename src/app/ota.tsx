@@ -69,6 +69,8 @@ export function useOtaState(): OtaState {
 
 // ── Gọi thư viện (chỉ bản Release) ──
 
+const SHOW_DONE_MS = 2500;
+
 let CodePush: any = null; // nạp trong withOta: chế độ dev và jest không có phần native
 
 /** Kết quả một lần kiểm tra thủ công (nút "Kiểm tra cập nhật" ở Cài đặt). */
@@ -83,9 +85,10 @@ function sync(onResult?: (result: OtaCheckResult) => void) {
   const S = CodePush.SyncStatus;
   CodePush.sync(
     {
-      // Tải xong là cài và khởi động lại luôn (cả bản thường lẫn bản bắt buộc)
-      installMode: CodePush.InstallMode.IMMEDIATE,
-      mandatoryInstallMode: CodePush.InstallMode.IMMEDIATE,
+      // Cài xong chưa khởi động lại ngay: hiện "Đã cập nhật xong" một lúc rồi mới khởi động lại (UPDATE_INSTALLED),
+      // nếu không thì bản tải chỉ ~1MB chạy xong trong chớp mắt và người dùng không kịp thấy thanh cập nhật.
+      installMode: CodePush.InstallMode.ON_NEXT_RESTART,
+      mandatoryInstallMode: CodePush.InstallMode.ON_NEXT_RESTART,
     },
     (status: number) => {
       switch (status) {
@@ -97,10 +100,10 @@ function sync(onResult?: (result: OtaCheckResult) => void) {
           setState({phase: 'installing', progress: 1});
           break;
         case S.UPDATE_INSTALLED:
-          // Bản mới tải: thư viện tự khởi động lại (IMMEDIATE). Bản tải từ trước còn đang chờ áp dụng
-          // (app cũ cài theo kiểu "lần mở sau"): tự khởi động lại sau một nhịp để người dùng kịp thấy thông báo.
+          // Đã cài, đang chờ khởi động lại: giữ thông báo cho người dùng thấy rồi mới khởi động lại.
+          // App bị tắt trong lúc chờ thì bản mới vẫn áp dụng ở lần mở sau.
           setState({phase: 'ready', progress: 1});
-          setTimeout(applyOtaUpdate, 1200);
+          setTimeout(applyOtaUpdate, SHOW_DONE_MS);
           break;
         case S.UP_TO_DATE:
         case S.UPDATE_IGNORED:

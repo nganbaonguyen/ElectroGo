@@ -142,7 +142,8 @@ for (const platform of platforms) {
 }
 
 const green = text => (process.env.NO_COLOR ? text : `\x1b[1;32m${text}\x1b[0m`);
-console.log(green(`\n✔ SUCCESSFULLY! Đã phát OTA ${appVersion} cho bản app ${binary} (${platforms.join(', ')}).`));
+const bundle = `v${parse(appVersion)[2] - parse(binary)[2]}`;
+console.log(green(`\n✔ SUCCESSFULLY! Đã phát OTA ${appVersion} cho bản app ${binary} (${platforms.map(p => `${p} ${bundle}`).join(', ')}).`));
 console.log('App nhận ở lần mở hoặc quay lại app kế tiếp.');
 if (process.env.GITHUB_STEP_SUMMARY) {
   fs.appendFileSync(
