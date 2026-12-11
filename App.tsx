@@ -9,6 +9,7 @@ import React, {useCallback, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import BiometricLock from './src/app/BiometricLock';
+import OtaUpdateBanner from './src/app/OtaUpdateBanner';
 import RootNavigator from './src/app/RootNavigator';
 import {withOta} from './src/app/ota';
 import {SplashScreen} from './src/features/splash';
@@ -29,6 +30,7 @@ function App() {
           <SplashScreen onFinish={hideSplash} />
         </View>
       )}
+      <OtaUpdateBanner />
     </SafeAreaProvider>
   );
 }

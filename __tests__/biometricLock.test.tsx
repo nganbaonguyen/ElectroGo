@@ -16,7 +16,6 @@ const hasLockText = (r: ReactTestRenderer.ReactTestRenderer) =>
   r.root.findAllByType(Text).some(t => t.props.children === 'ElectroGo đang khóa');
 
 let emit: (state: string) => void;
-let now = 0;
 
 beforeEach(() => {
   mockAuth.mockReset().mockReturnValue(new Promise(() => {}));
@@ -24,7 +23,6 @@ beforeEach(() => {
     emit = listener;
     return {remove: jest.fn()} as any;
   });
-  jest.spyOn(Date, 'now').mockImplementation(() => now);
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -57,33 +55,25 @@ it('không bật khóa: không che gì', () => {
   expect(covered(render(true))).toBe(false);
 });
 
-it('xác thực thành công thì mở; ra nền là che ngay, quay lại nhanh thì mở, lâu thì hỏi lại', async () => {
+it('quay lại nhiều lần liên tiếp, lần nào cũng hỏi', async () => {
   mockState(true, true);
-  mockAuth.mockResolvedValueOnce(true);
+  mockAuth.mockResolvedValue(true);
   const r = render(false);
   await act(async () => {});
-  expect(covered(r)).toBe(false);
-
-  now = 0;
-  act(() => emit('background'));
-  expect(covered(r)).toBe(true);
-  now = 5_000;
-  act(() => emit('active'));
-  expect(covered(r)).toBe(false);
-
-  act(() => emit('background'));
-  now = 60_000;
-  act(() => emit('active'));
-  expect(covered(r)).toBe(true);
-  expect(mockAuth).toHaveBeenCalledTimes(2);
+  for (let i = 0; i < 3; i++) {
+    act(() => emit('background'));
+    expect(covered(r)).toBe(true);
+    await act(async () => emit('active'));
+    expect(covered(r)).toBe(false);
+  }
+  expect(mockAuth).toHaveBeenCalledTimes(4);
 });
 
-it('đang khóa mà ra nền rồi quay lại nhanh thì vẫn khóa (không lách được)', () => {
+it('hộp xác thực làm app ra nền thì không gọi chồng thêm lần nữa', () => {
   mockState(true, true);
   const r = render(false);
-  now = 0;
   act(() => emit('background'));
-  now = 2_000;
   act(() => emit('active'));
   expect(covered(r)).toBe(true);
+  expect(mockAuth).toHaveBeenCalledTimes(1);
 });

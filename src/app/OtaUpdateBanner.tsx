@@ -1,6 +1,7 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect} from 'react';
 import {Animated, Easing, Pressable, StyleSheet, Text, useAnimatedValue, View} from 'react-native';
 import {Ionicons} from '@react-native-vector-icons/ionicons/static';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors, GUTTER, radius, shadow, spacing} from '../shared/theme';
 import {applyOtaUpdate, OtaPhase, useOtaState} from './ota';
 
@@ -12,21 +13,12 @@ const COPY: Record<Exclude<OtaPhase, 'idle'>, {title: string; icon: 'cloud-downl
   ready: {title: 'Đã cập nhật xong', icon: 'sparkles'},
 };
 
-/**
- * Thanh cập nhật OTA nổi ở đáy Home (trên thanh tab): hiện tiến trình tải, rồi báo app tự khởi động lại
- * (src/app/ota.tsx cài ngay khi tải xong). Nút "Cập nhật" chỉ còn là dự phòng nếu việc khởi động lại bị chặn.
- */
 export default function OtaUpdateBanner() {
   const {phase, progress} = useOtaState();
-  const [dismissed, setDismissed] = useState<OtaPhase | null>(null);
-  const visible = phase !== 'idle' && dismissed !== phase;
+  const insets = useSafeAreaInsets();
+  const visible = phase !== 'idle';
   const shown = useAnimatedValue(0);
   const bar = useAnimatedValue(0);
-
-  // Trạng thái đổi (vd. đang tải -> tải xong) thì hiện lại dù trước đó đã đóng
-  useEffect(() => {
-    setDismissed(d => (d === phase ? d : null));
-  }, [phase]);
 
   useEffect(() => {
     Animated.timing(shown, {
@@ -59,8 +51,9 @@ export default function OtaUpdateBanner() {
       style={[
         styles.wrap,
         {
+          top: insets.top + spacing.sm,
           opacity: shown,
-          transform: [{translateY: shown.interpolate({inputRange: [0, 1], outputRange: [24, 0]})}],
+          transform: [{translateY: shown.interpolate({inputRange: [0, 1], outputRange: [-24, 0]})}],
         },
       ]}>
       <View style={styles.card} accessibilityLiveRegion="polite">
@@ -86,14 +79,6 @@ export default function OtaUpdateBanner() {
             <Text style={styles.actionText}>Cập nhật</Text>
           </Pressable>
         )}
-        <Pressable
-          onPress={() => setDismissed(phase)}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Để sau"
-          style={({pressed}) => [styles.close, pressed && styles.pressed]}>
-          <Ionicons name="close" size={18} color={colors.onPrimaryMuted} />
-        </Pressable>
 
         {phase !== 'ready' && (
           <View style={styles.track}>
@@ -106,13 +91,13 @@ export default function OtaUpdateBanner() {
 }
 
 const styles = StyleSheet.create({
-  wrap: {position: 'absolute', left: GUTTER, right: GUTTER, bottom: spacing.md},
+  wrap: {position: 'absolute', left: GUTTER, right: GUTTER, zIndex: 300, elevation: 300},
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: spacing.md,
     paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
+    paddingRight: spacing.md,
     borderRadius: radius.lg,
     backgroundColor: NAVY,
     overflow: 'hidden',
@@ -138,14 +123,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   actionText: {fontSize: 13, fontWeight: '700', color: NAVY},
-  close: {
-    width: 32,
-    height: 32,
-    marginLeft: spacing.xs,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-  },
   pressed: {opacity: 0.6},
   track: {
     position: 'absolute',

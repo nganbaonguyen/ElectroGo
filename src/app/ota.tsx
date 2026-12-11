@@ -10,7 +10,7 @@ import otaConfig from '../../ota.config.json';
  *
  * Luồng:
  * - Kiểm tra khi mở app và mỗi lần app quay lại từ nền.
- * - Tải ngầm, thanh cập nhật trên Home (OtaUpdateBanner) hiện tiến trình; tải xong tự cài và khởi động lại
+ * - Tải ngầm, thanh cập nhật ở đầu mọi màn hình (OtaUpdateBanner) hiện tiến trình; tải xong tự cài và khởi động lại
  *   ngay, người dùng không phải bấm gì. Việc kiểm tra chỉ chạy lúc mở app / quay lại app nên thường rơi vào
  *   vài giây đầu sau khi mở.
  * - Bản mới làm app sập trước khi chạy xong thì lần mở sau tự quay về bản trước (rollback của CodePush).

@@ -12,7 +12,6 @@ import PlaceholderScreen from '../shared/components/PlaceholderScreen';
 import {reportMiniAppError} from '../shared/monitoring/crashlytics';
 import {colors} from '../shared/theme';
 import BottomTabBar from './BottomTabBar';
-import OtaUpdateBanner from './OtaUpdateBanner';
 import {checkOtaUpdate, OtaCheckResult, useAppVersionText} from './ota';
 import {loadMiniApp, MiniAppProps} from './remotes';
 import {TABS, TabKey} from './tabs';
@@ -112,8 +111,6 @@ export default function RootNavigator() {
         ) : (
           <PlaceholderScreen title={current.label} icon={current.iconActive} />
         )}
-        {/* Thanh cập nhật OTA nổi ở đáy Home, ngay trên thanh tab */}
-        {tab === 'home' && <OtaUpdateBanner />}
       </View>
       <BottomTabBar
         active={tab}

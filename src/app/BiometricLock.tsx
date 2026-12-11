@@ -6,8 +6,6 @@ import {LOGO} from '../assets/images';
 import {authenticate, useBiometrics} from '../shared/biometrics';
 import {colors, radius, spacing, typography} from '../shared/theme';
 
-const RELOCK_AFTER_MS = 30_000;
-
 type Props = {
   hold?: boolean;
 };
@@ -17,8 +15,7 @@ export default function BiometricLock({hold = false}: Props) {
   const insets = useSafeAreaInsets();
   const [locked, setLocked] = useState(true);
   const busy = useRef(false);
-  const leftAt = useRef<number | null>(null);
-  const wasOpen = useRef(false);
+  const wentBackground = useRef(false);
   const lockedRef = useRef(locked);
   lockedRef.current = locked;
   const intro = useRef(new Animated.Value(0)).current;
@@ -60,18 +57,12 @@ export default function BiometricLock({hold = false}: Props) {
       return;
     }
     const sub = AppState.addEventListener('change', next => {
-      if (next === 'background' && leftAt.current === null) {
-        leftAt.current = Date.now();
-        wasOpen.current = !lockedRef.current;
+      if (next === 'background' && !busy.current) {
+        wentBackground.current = true;
         setLocked(true);
-      } else if (next === 'active' && leftAt.current !== null) {
-        const away = Date.now() - leftAt.current;
-        leftAt.current = null;
-        if (away > RELOCK_AFTER_MS) {
-          unlock();
-        } else if (wasOpen.current) {
-          setLocked(false);
-        }
+      } else if (next === 'active' && wentBackground.current) {
+        wentBackground.current = false;
+        unlock();
       }
     });
     return () => sub.remove();
