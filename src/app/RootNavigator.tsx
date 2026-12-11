@@ -4,7 +4,6 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {HomeItem, HomeScreen, isMiniApp, MINI_APP_NAMES, MiniAppItem, MOCK_USER, SearchScreen} from '../features/home';
 import {ProfileScreen} from '../features/profile';
 import {SettingsScreen} from '../features/settings';
-import {SplashScreen} from '../features/splash';
 import MiniAppErrorBoundary from '../shared/components/MiniAppErrorBoundary';
 import MiniAppErrorView from '../shared/components/MiniAppErrorView';
 import MiniAppHeader from '../shared/components/MiniAppHeader';
@@ -33,22 +32,13 @@ const OTA_RESULT_TEXT: Record<OtaCheckResult, string> = {
  * Điều hướng gốc của super app.
  * Hiện dùng state đơn giản; khi mini app cần nhiều màn hình thì thay bằng react-navigation.
  */
-type RootNavigatorProps = {
-  onSplashFinish?: () => void;
-};
-
-export default function RootNavigator({onSplashFinish}: RootNavigatorProps) {
+export default function RootNavigator() {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<TabKey>('home');
   const [miniApp, setMiniApp] = useState<MiniAppItem | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
-  const hideSplash = useCallback(() => {
-    setShowSplash(false);
-    onSplashFinish?.();
-  }, [onSplashFinish]);
   const versionText = useAppVersionText();
 
   const onPressScan = () => Alert.alert('Quét mã', 'Tính năng đang được phát triển');
@@ -131,8 +121,6 @@ export default function RootNavigator({onSplashFinish}: RootNavigatorProps) {
         onPressScan={onPressScan}
         badges={MOCK_BADGES}
       />
-      {/* Splash phủ lên trên cùng, mờ dần rồi tự gỡ */}
-      {showSplash && <SplashScreen onFinish={hideSplash} />}
     </View>
   );
 }

@@ -6,25 +6,36 @@
  */
 
 import React, {useCallback, useState} from 'react';
+import {StyleSheet, View} from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import BiometricLock from './src/app/BiometricLock';
 import RootNavigator from './src/app/RootNavigator';
 import {withOta} from './src/app/ota';
+import {SplashScreen} from './src/features/splash';
 import {initMonitoring} from './src/shared/monitoring/crashlytics';
 
 initMonitoring();
 
 function App() {
-  const [splashDone, setSplashDone] = useState(false);
-  const onSplashFinish = useCallback(() => setSplashDone(true), []);
+  const [showSplash, setShowSplash] = useState(true);
+  const hideSplash = useCallback(() => setShowSplash(false), []);
 
   return (
     <SafeAreaProvider>
-      <RootNavigator onSplashFinish={onSplashFinish} />
-      <BiometricLock hold={!splashDone} />
+      <RootNavigator />
+      <BiometricLock hold={showSplash} />
+      {showSplash && (
+        <View style={styles.splash} collapsable={false}>
+          <SplashScreen onFinish={hideSplash} />
+        </View>
+      )}
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  splash: {...StyleSheet.absoluteFill, zIndex: 200, elevation: 200},
+});
 
 // Bản Release tự nhận cập nhật OTA (src/app/ota.tsx)
 export default withOta(App);

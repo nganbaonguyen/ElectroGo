@@ -18,14 +18,17 @@ export default function BiometricLock({hold = false}: Props) {
   const [locked, setLocked] = useState(true);
   const busy = useRef(false);
   const leftAt = useRef<number | null>(null);
+  const wasOpen = useRef(false);
+  const lockedRef = useRef(locked);
+  lockedRef.current = locked;
   const intro = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (locked) {
+    if (locked && !hold) {
       intro.setValue(0);
       Animated.timing(intro, {toValue: 1, duration: 520, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true}).start();
     }
-  }, [locked, intro]);
+  }, [locked, hold, intro]);
 
   const unlock = useCallback(async () => {
     if (busy.current) {
@@ -42,13 +45,13 @@ export default function BiometricLock({hold = false}: Props) {
   }, []);
 
   useEffect(() => {
-    if (!ready || hold) {
+    if (!ready) {
       return;
     }
-    if (enabled) {
-      unlock();
-    } else {
+    if (!enabled) {
       setLocked(false);
+    } else if (!hold && lockedRef.current) {
+      unlock();
     }
   }, [ready, hold, enabled, unlock]);
 
@@ -57,28 +60,37 @@ export default function BiometricLock({hold = false}: Props) {
       return;
     }
     const sub = AppState.addEventListener('change', next => {
-      if (next === 'background') {
+      if (next === 'background' && leftAt.current === null) {
         leftAt.current = Date.now();
+        wasOpen.current = !lockedRef.current;
+        setLocked(true);
       } else if (next === 'active' && leftAt.current !== null) {
         const away = Date.now() - leftAt.current;
         leftAt.current = null;
         if (away > RELOCK_AFTER_MS) {
-          setLocked(true);
           unlock();
+        } else if (wasOpen.current) {
+          setLocked(false);
         }
       }
     });
     return () => sub.remove();
   }, [enabled, unlock]);
 
-  if (!locked || !ready || hold || !enabled) {
+  if (!locked || (ready && !enabled)) {
     return null;
+  }
+
+  if (!ready) {
+    return <View style={styles.container} />;
   }
 
   const isFace = /face|khuôn/i.test(label);
 
   return (
-    <View style={[styles.container, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
+    <View
+      accessibilityViewIsModal
+      style={[styles.container, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
       <StatusBar barStyle="light-content" />
       <View style={[styles.glow, styles.glowLarge]} />
       <View style={[styles.glow, styles.glowSmall]} />
@@ -97,19 +109,17 @@ export default function BiometricLock({hold = false}: Props) {
           <Ionicons name="lock-closed" size={16} color={colors.accent} />
           <Text style={styles.title}>ElectroGo đang khóa</Text>
         </View>
-        {ready && enabled && <Text style={styles.hint}>Dùng {label} để tiếp tục</Text>}
+        <Text style={styles.hint}>Dùng {label} để tiếp tục</Text>
       </View>
 
-      {ready && enabled && (
-        <Pressable
-          onPress={unlock}
-          accessibilityRole="button"
-          accessibilityLabel={`Mở khóa bằng ${label}`}
-          style={({pressed}) => [styles.button, pressed && styles.pressed]}>
-          <Ionicons name={isFace ? 'scan-outline' : 'finger-print'} size={24} color={colors.primary} />
-          <Text style={styles.buttonText}>Mở khóa bằng {label}</Text>
-        </Pressable>
-      )}
+      <Pressable
+        onPress={unlock}
+        accessibilityRole="button"
+        accessibilityLabel={`Mở khóa bằng ${label}`}
+        style={({pressed}) => [styles.button, pressed && styles.pressed]}>
+        <Ionicons name={isFace ? 'scan-outline' : 'finger-print'} size={24} color={colors.primary} />
+        <Text style={styles.buttonText}>Mở khóa bằng {label}</Text>
+      </Pressable>
     </View>
   );
 }
