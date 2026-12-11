@@ -145,6 +145,21 @@ const green = text => (process.env.NO_COLOR ? text : `\x1b[1;32m${text}\x1b[0m`)
 const bundle = `v${parse(appVersion)[2] - parse(binary)[2]}`;
 console.log(green(`\n✔ SUCCESSFULLY! Đã phát OTA ${appVersion} cho bản app ${binary} (${platforms.map(p => `${p} ${bundle}`).join(', ')}).`));
 console.log('App nhận ở lần mở hoặc quay lại app kế tiếp.');
+
+const previous = toSemver(latest);
+const unchanged = [];
+for (const platform of platforms) {
+  const history = await storage.getReleaseHistory(binary, platform, identifier);
+  const before = histories[platform][previous]?.packageHash;
+  if (before && history[appVersion]?.packageHash === before) {
+    unchanged.push(platform);
+  }
+}
+if (unchanged.length) {
+  const yellow = text => (process.env.NO_COLOR ? text : `\x1b[1;33m${text}\x1b[0m`);
+  console.log(yellow(`\n⚠ ${unchanged.join(', ')}: nội dung giống hệt bản ${previous}. Máy đang chạy bản đó sẽ KHÔNG tải gì (không hiện thanh cập nhật).`));
+  console.log('  Sửa code trong src/ hoặc App.tsx rồi phát lại thì máy mới nhận.');
+}
 if (process.env.GITHUB_STEP_SUMMARY) {
   fs.appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
