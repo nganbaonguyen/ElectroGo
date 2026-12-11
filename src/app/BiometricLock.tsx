@@ -3,7 +3,7 @@ import {Animated, AppState, Easing, Image, Pressable, StatusBar, StyleSheet, Tex
 import {Ionicons} from '@react-native-vector-icons/ionicons/static';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {LOGO} from '../assets/images';
-import {authenticate, useBiometrics} from '../shared/biometrics';
+import {authenticate, reloadBiometrics, useBiometrics} from '../shared/biometrics';
 import {colors, radius, spacing, typography} from '../shared/theme';
 
 type Props = {
@@ -11,13 +11,15 @@ type Props = {
 };
 
 export default function BiometricLock({hold = false}: Props) {
-  const {ready, enabled, label} = useBiometrics();
+  const {ready, enabled, label, failed} = useBiometrics();
   const insets = useSafeAreaInsets();
   const [locked, setLocked] = useState(true);
   const busy = useRef(false);
   const wentBackground = useRef(false);
   const lockedRef = useRef(locked);
   lockedRef.current = locked;
+  const failedRef = useRef(failed);
+  failedRef.current = failed;
   const intro = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -33,6 +35,12 @@ export default function BiometricLock({hold = false}: Props) {
     }
     busy.current = true;
     try {
+      if (failedRef.current) {
+        const next = await reloadBiometrics();
+        if (next.failed || !next.enabled) {
+          return;
+        }
+      }
       if (await authenticate()) {
         setLocked(false);
       }
@@ -100,7 +108,9 @@ export default function BiometricLock({hold = false}: Props) {
           <Ionicons name="lock-closed" size={16} color={colors.accent} />
           <Text style={styles.title}>ElectroGo đang khóa</Text>
         </View>
-        <Text style={styles.hint}>Dùng {label} để tiếp tục</Text>
+        <Text style={styles.hint}>
+          {failed ? 'Không đọc được khóa. Bấm Mở khóa để thử lại, hoặc tắt hẳn app rồi mở lại.' : `Dùng ${label} để tiếp tục`}
+        </Text>
       </View>
 
       <Pressable
@@ -144,7 +154,7 @@ const styles = StyleSheet.create({
   logo: {width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: 32},
   lockRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xl},
   title: {...typography.headline, color: colors.textOnPrimary},
-  hint: {...typography.body, color: colors.onPrimaryMuted},
+  hint: {...typography.body, color: colors.onPrimaryMuted, textAlign: 'center', paddingHorizontal: spacing.xxl},
   button: {
     flexDirection: 'row',
     alignItems: 'center',

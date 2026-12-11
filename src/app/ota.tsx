@@ -2,6 +2,7 @@ import React, {ComponentType, useEffect, useState, useSyncExternalStore} from 'r
 import {AppState, DevSettings, Platform} from 'react-native';
 import type {ReleaseHistoryInterface, UpdateCheckRequest} from '@bravemobile/react-native-code-push';
 import otaConfig from '../../ota.config.json';
+import {isAuthenticating} from '../shared/biometrics';
 
 /**
  * Cập nhật OTA cho app host (JS bundle) bằng @bravemobile/react-native-code-push.
@@ -103,7 +104,7 @@ function sync(onResult?: (result: OtaCheckResult) => void) {
           // Đã cài, đang chờ khởi động lại: giữ thông báo cho người dùng thấy rồi mới khởi động lại.
           // App bị tắt trong lúc chờ thì bản mới vẫn áp dụng ở lần mở sau.
           setState({phase: 'ready', progress: 1});
-          setTimeout(applyOtaUpdate, SHOW_DONE_MS);
+          setTimeout(restartWhenIdle, SHOW_DONE_MS);
           break;
         case S.UP_TO_DATE:
         case S.UPDATE_IGNORED:
@@ -132,6 +133,15 @@ function sync(onResult?: (result: OtaCheckResult) => void) {
  */
 export function checkOtaUpdate(): Promise<OtaCheckResult> {
   return new Promise(resolve => sync(resolve));
+}
+
+/** Khởi động lại giữa lúc hộp sinh trắc học đang mở thì hộp đó mất tác dụng, nên chờ người dùng xong đã. */
+function restartWhenIdle() {
+  if (isAuthenticating()) {
+    setTimeout(restartWhenIdle, 500);
+    return;
+  }
+  applyOtaUpdate();
 }
 
 /** Áp dụng bản đã tải ngay: khởi động lại JS (nút "Cập nhật" trên thanh cập nhật). */

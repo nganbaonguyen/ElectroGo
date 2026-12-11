@@ -4,7 +4,7 @@ import ReactTestRenderer, {act} from 'react-test-renderer';
 import BiometricLock from '../src/app/BiometricLock';
 import {authenticate, useBiometrics} from '../src/shared/biometrics';
 
-jest.mock('../src/shared/biometrics', () => ({useBiometrics: jest.fn(), authenticate: jest.fn()}));
+jest.mock('../src/shared/biometrics', () => ({useBiometrics: jest.fn(), authenticate: jest.fn(), reloadBiometrics: jest.fn()}));
 jest.mock('react-native-safe-area-context', () => ({useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0})}));
 
 const mockState = (ready: boolean, enabled: boolean) =>

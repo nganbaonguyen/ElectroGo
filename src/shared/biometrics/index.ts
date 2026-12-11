@@ -1,17 +1,21 @@
 import {useEffect, useSyncExternalStore} from 'react';
+import {TurboModuleRegistry} from 'react-native';
 
 const SERVICE = 'electrogo.biometric-lock';
+const RETRY_DELAYS_MS = [200, 400, 800, 1600, 3000];
 
 export type BiometricState = {
   ready: boolean;
   supported: boolean;
   label: string;
   enabled: boolean;
+  failed: boolean;
 };
 
-let state: BiometricState = {ready: false, supported: false, label: 'Sinh trắc học', enabled: false};
+let state: BiometricState = {ready: false, supported: false, label: 'Sinh trắc học', enabled: false, failed: false};
 const listeners = new Set<() => void>();
 let initPromise: Promise<void> | null = null;
+let prompting = 0;
 
 function setState(patch: Partial<BiometricState>) {
   state = {...state, ...patch};
@@ -19,6 +23,9 @@ function setState(patch: Partial<BiometricState>) {
 }
 
 function lib(): typeof import('react-native-keychain') | null {
+  if (TurboModuleRegistry.get('RNKeychainManager') == null) {
+    return null;
+  }
   try {
     return require('react-native-keychain');
   } catch {
@@ -43,22 +50,44 @@ function labelOf(type: string | null): string {
   }
 }
 
+async function readState(): Promise<Partial<BiometricState>> {
+  const Keychain = lib();
+  const type = Keychain ? await Keychain.getSupportedBiometryType() : null;
+  if (!Keychain || type === null) {
+    return {supported: false, enabled: false};
+  }
+  const enabled = await Keychain.hasGenericPassword({service: SERVICE});
+  return {supported: true, label: labelOf(type), enabled};
+}
+
 function init(): Promise<void> {
   initPromise ??= (async () => {
-    try {
-      const Keychain = lib();
-      const type = Keychain ? await Keychain.getSupportedBiometryType() : null;
-      if (!Keychain || type === null) {
-        setState({ready: true, supported: false, enabled: false});
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const next = await readState();
+        setState({...next, ready: true, failed: false});
         return;
+      } catch {
+        if (attempt >= RETRY_DELAYS_MS.length) {
+          break;
+        }
+        await new Promise<void>(resolve => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
       }
-      const enabled = await Keychain.hasGenericPassword({service: SERVICE});
-      setState({ready: true, supported: true, label: labelOf(type), enabled});
-    } catch {
-      setState({ready: true, supported: false, enabled: false});
     }
+    initPromise = null;
+    setState({ready: true, supported: true, enabled: true, failed: true});
   })();
   return initPromise;
+}
+
+export async function reloadBiometrics(): Promise<BiometricState> {
+  initPromise = null;
+  await init();
+  return state;
+}
+
+export function isAuthenticating(): boolean {
+  return prompting > 0;
 }
 
 export async function authenticate(): Promise<boolean> {
@@ -66,6 +95,7 @@ export async function authenticate(): Promise<boolean> {
   if (!Keychain) {
     return false;
   }
+  prompting++;
   try {
     const result = await Keychain.getGenericPassword({
       service: SERVICE,
@@ -74,6 +104,8 @@ export async function authenticate(): Promise<boolean> {
     return result !== false;
   } catch {
     return false;
+  } finally {
+    prompting--;
   }
 }
 
