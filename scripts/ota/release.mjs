@@ -149,10 +149,14 @@ console.log('App nhận ở lần mở hoặc quay lại app kế tiếp.');
 const previous = toSemver(latest);
 const unchanged = [];
 for (const platform of platforms) {
-  const history = await storage.getReleaseHistory(binary, platform, identifier);
-  const before = histories[platform][previous]?.packageHash;
-  if (before && history[appVersion]?.packageHash === before) {
-    unchanged.push(platform);
+  try {
+    const history = await storage.getReleaseHistory(binary, platform, identifier);
+    const before = histories[platform][previous]?.packageHash;
+    if (before && history[appVersion]?.packageHash === before) {
+      unchanged.push(platform);
+    }
+  } catch (error) {
+    console.log(`(Đã phát xong. Không đọc lại được lịch sử ${platform} để so với bản trước: ${error.message})`);
   }
 }
 if (unchanged.length) {

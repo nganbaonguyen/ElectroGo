@@ -26,16 +26,29 @@ function token() {
 }
 
 async function gh(method, url, {body, headers} = {}) {
-  return fetch(url.startsWith('http') ? url : API + url, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token()}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...headers,
-    },
-    body,
-  });
+  const request = () =>
+    fetch(url.startsWith('http') ? url : API + url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token()}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...headers,
+      },
+      body,
+    });
+  // Chỉ thử lại lệnh đọc (GET): rớt mạng giữa chừng thì đọc lại an toàn, còn ghi/xóa thì để lỗi hiện ra
+  const attempts = method === 'GET' ? 3 : 1;
+  for (let i = 1; ; i++) {
+    try {
+      return await request();
+    } catch (error) {
+      if (i >= attempts) {
+        throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000 * i));
+    }
+  }
 }
 
 async function ensureOk(res, what) {
