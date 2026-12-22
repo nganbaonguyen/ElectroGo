@@ -78,5 +78,6 @@ export type CurrentUser = {
   fullName: string;
   avatarUri?: string;
   avatar?: ImageSourcePropType; // ảnh local, ưu tiên hơn avatarUri
+  avatarFull?: ImageSourcePropType; // bản nét của avatar, dùng khi xem lớn/tải về (không có thì dùng avatar)
   storeCode: string;
 };

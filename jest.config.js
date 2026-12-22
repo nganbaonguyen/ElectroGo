@@ -6,6 +6,8 @@ const TRANSFORM_PACKAGES = [
   '(jest-)?react-native',
   '@react-native(-community)?',
   '@react-native-vector-icons',
+  '@react-native-camera-roll',
+  'react-native-view-shot',
   '@react-native-firebase',
   '@bravemobile',
   '@module-federation',
@@ -14,5 +16,6 @@ const TRANSFORM_PACKAGES = [
 
 module.exports = {
   preset: '@react-native/jest-preset',
+  setupFiles: ['<rootDir>/jest.setup.js'],
   transformIgnorePatterns: [`node_modules/(?!(${TRANSFORM_PACKAGES.join('|')})/)`],
 };

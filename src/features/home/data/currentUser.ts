@@ -1,4 +1,4 @@
-import {AVATAR} from '../../../assets/images';
+import {AVATAR, AVATAR_FULL} from '../../../assets/images';
 import {CurrentUser} from '../types';
 
 /**
@@ -10,4 +10,5 @@ export const MOCK_USER: CurrentUser = {
   fullName: 'Nguyễn Bảo Ngân',
   storeCode: 'ST: 907',
   avatar: AVATAR,
+  avatarFull: AVATAR_FULL,
 };

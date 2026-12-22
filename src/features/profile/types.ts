@@ -6,6 +6,7 @@ export type ProfileUser = {
   fullName: string;
   storeCode: string;
   avatar?: ImageSourcePropType;
+  avatarFull?: ImageSourcePropType; // bản nét để xem lớn/tải về; không có thì dùng avatar
 };
 
 export type ContactItem = {label: string; value: string};

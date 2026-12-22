@@ -28,6 +28,31 @@
         }
       }
     },
+    "@react-native-camera-roll/camera-roll": {
+      "root": "/Users/ngannguyenbao/ElectroGo/node_modules/@react-native-camera-roll/camera-roll",
+      "name": "@react-native-camera-roll/camera-roll",
+      "platforms": {
+        "ios": {
+          "podspecPath": "/Users/ngannguyenbao/ElectroGo/node_modules/@react-native-camera-roll/camera-roll/react-native-cameraroll.podspec",
+          "version": "7.10.2",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "/Users/ngannguyenbao/ElectroGo/node_modules/@react-native-camera-roll/camera-roll/android",
+          "packageImportPath": "import com.reactnativecommunity.cameraroll.CameraRollPackage;",
+          "packageInstance": "new CameraRollPackage()",
+          "buildTypes": [],
+          "libraryName": "rncameraroll",
+          "componentDescriptors": [],
+          "cmakeListsPath": "/Users/ngannguyenbao/ElectroGo/node_modules/@react-native-camera-roll/camera-roll/android/build/generated/source/codegen/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
     "@react-native-firebase/app": {
       "root": "/Users/ngannguyenbao/ElectroGo/node_modules/@react-native-firebase/app",
       "name": "@react-native-firebase/app",
@@ -168,6 +193,31 @@
             "RNCSafeAreaViewComponentDescriptor"
           ],
           "cmakeListsPath": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-safe-area-context/android/src/main/jni/CMakeLists.txt",
+          "cxxModuleCMakeListsModuleName": null,
+          "cxxModuleCMakeListsPath": null,
+          "cxxModuleHeaderName": null,
+          "isPureCxxDependency": false
+        }
+      }
+    },
+    "react-native-view-shot": {
+      "root": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-view-shot",
+      "name": "react-native-view-shot",
+      "platforms": {
+        "ios": {
+          "podspecPath": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-view-shot/react-native-view-shot.podspec",
+          "version": "6.4.1",
+          "configurations": [],
+          "scriptPhases": []
+        },
+        "android": {
+          "sourceDir": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-view-shot/android",
+          "packageImportPath": "import fr.greweb.reactnativeviewshot.RNViewShotPackage;",
+          "packageInstance": "new RNViewShotPackage()",
+          "buildTypes": [],
+          "libraryName": "rnviewshot",
+          "componentDescriptors": [],
+          "cmakeListsPath": "/Users/ngannguyenbao/ElectroGo/node_modules/react-native-view-shot/android/build/generated/source/codegen/jni/CMakeLists.txt",
           "cxxModuleCMakeListsModuleName": null,
           "cxxModuleCMakeListsPath": null,
           "cxxModuleHeaderName": null,
@@ -453,8 +503,7 @@
         },
         {
           "name": "--terminal <string>",
-          "description": "Launches the Metro Bundler in a new window using the specified terminal path.",
-          "default": "vscode"
+          "description": "Launches the Metro Bundler in a new window using the specified terminal path."
         },
         {
           "name": "--binary-path <string>",
@@ -621,8 +670,7 @@
         },
         {
           "name": "--terminal <string>",
-          "description": "Launches the Metro Bundler in a new window using the specified terminal path.",
-          "default": "vscode"
+          "description": "Launches the Metro Bundler in a new window using the specified terminal path."
         },
         {
           "name": "--appId <string>",

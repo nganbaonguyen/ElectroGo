@@ -35,6 +35,8 @@
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>ElectroGo dùng Face ID để mở khóa ứng dụng.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>ElectroGo cần quyền lưu ảnh vào Thư viện ảnh khi bạn bấm Tải ảnh về.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>ElectroGo cần truy cập mạng nội bộ để tải mini app từ máy chủ phân phối.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

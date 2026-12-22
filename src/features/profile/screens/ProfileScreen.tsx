@@ -1,4 +1,4 @@
-import React, {useRef} from 'react';
+import React, {useRef, useState} from 'react';
 import {
   Animated,
   Pressable,
@@ -11,6 +11,7 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Avatar from '../../../shared/components/Avatar';
 import {colors, radius, shadow, spacing, typography} from '../../../shared/theme';
+import AvatarViewer from '../components/AvatarViewer';
 import {PROFILE} from '../data/profile';
 import {ProfileUser} from '../types';
 
@@ -24,6 +25,7 @@ type Props = {
 const BAR_HEIGHT = 52; // chiều cao thanh trên cùng (nút quay lại), chưa tính tai thỏ
 const HERO_BODY = 262; // phần thân hero: avatar, tên, chức danh, nhãn
 const PULL_MAX = 150; // kéo xuống tối đa bao nhiêu thì avatar phóng to hết cỡ
+const PAGE_PADDING = 10; // lề trái/phải của cả màn hình: nội dung, nút quay lại, thanh thu gọn
 
 /**
  * Hồ sơ cá nhân (chỉ thông tin liên hệ). Hero xanh co lại thành thanh nhỏ có avatar khi cuộn lên,
@@ -33,6 +35,7 @@ export default function ProfileScreen({user, onClose, versionText}: Props) {
   const insets = useSafeAreaInsets();
   const {height: windowHeight} = useWindowDimensions();
   const scrollY = useRef(new Animated.Value(0)).current;
+  const [viewerOpen, setViewerOpen] = useState(false);
 
   const compactHeight = insets.top + BAR_HEIGHT; // thanh khi đã co
   const heroHeight = compactHeight + HERO_BODY;
@@ -77,7 +80,7 @@ export default function ProfileScreen({user, onClose, versionText}: Props) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingTop: heroHeight + spacing.xl,
-          paddingHorizontal: spacing.xl,
+          paddingHorizontal: PAGE_PADDING,
           // Nội dung ngắn nên kéo dài thêm để luôn cuộn được đủ quãng co hero.
           minHeight: windowHeight + range,
         }}>
@@ -95,24 +98,33 @@ export default function ProfileScreen({user, onClose, versionText}: Props) {
         {versionText ? <Text style={styles.version}>{versionText}</Text> : null}
       </Animated.ScrollView>
 
-      {/* Hero lớn: phủ lên nội dung, trượt cùng nội dung. Dải "fill" phía trên che vùng kéo giãn. */}
+      {/* Hero lớn: phủ lên nội dung, trượt cùng nội dung. Dải "fill" phía trên che vùng kéo giãn.
+          pointerEvents="box-none": chỉ avatar nhận chạm (mở ảnh lớn), phần còn lại cho cuộn xuyên qua. */}
       <Animated.View
-        pointerEvents="none"
+        pointerEvents="box-none"
         style={[
           styles.hero,
           {height: heroHeight, paddingTop: compactHeight},
           {transform: [{translateY: heroTranslate}]},
         ]}>
-        <View style={styles.fill} />
-        <Animated.View style={[styles.heroBody, {opacity: heroOpacity}]}>
+        <View pointerEvents="none" style={styles.fill} />
+        <Animated.View pointerEvents="box-none" style={[styles.heroBody, {opacity: heroOpacity}]}>
           <Animated.View style={{transform: [{scale: avatarScale}]}}>
-            <Avatar name={user.fullName} source={user.avatar} size={112} />
+            <Pressable
+              onPress={() => setViewerOpen(true)}
+              disabled={!user.avatar}
+              accessibilityRole="imagebutton"
+              accessibilityLabel="Xem ảnh đại diện">
+              <Avatar name={user.fullName} source={user.avatar} size={112} />
+            </Pressable>
           </Animated.View>
-          <Text style={styles.name}>{user.fullName}</Text>
-          <Text style={styles.title}>{PROFILE.title}</Text>
-          <View style={styles.badges}>
-            <Text style={styles.badge}>Mã NV {user.employeeId}</Text>
-            <Text style={styles.badge}>{user.storeCode}</Text>
+          <View pointerEvents="none" style={styles.heroText}>
+            <Text style={styles.name}>{user.fullName}</Text>
+            <Text style={styles.title}>{PROFILE.title}</Text>
+            <View style={styles.badges}>
+              <Text style={styles.badge}>Mã NV {user.employeeId}</Text>
+              <Text style={styles.badge}>{user.storeCode}</Text>
+            </View>
           </View>
         </Animated.View>
       </Animated.View>
@@ -142,6 +154,14 @@ export default function ProfileScreen({user, onClose, versionText}: Props) {
         style={[styles.back, {top: insets.top}]}>
         <Text style={styles.backText}>‹ Trang chủ</Text>
       </Pressable>
+
+      {user.avatar ? (
+        <AvatarViewer
+          visible={viewerOpen}
+          source={user.avatarFull ?? user.avatar}
+          onClose={() => setViewerOpen(false)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -168,6 +188,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   heroBody: {alignItems: 'center', paddingHorizontal: spacing.xl},
+  heroText: {alignItems: 'center'},
   name: {...typography.headline, color: colors.textOnPrimary, marginTop: spacing.md},
   title: {
     ...typography.body,
@@ -201,18 +222,23 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     height: BAR_HEIGHT,
     paddingLeft: 140, // chừa chỗ cho nút quay lại bên trái
-    paddingRight: spacing.xl,
+    paddingRight: PAGE_PADDING + spacing.xs,
   },
   compactName: {...typography.body, fontWeight: '700', color: colors.textOnPrimary, flexShrink: 1},
   back: {
     position: 'absolute',
-    left: spacing.xl,
+    left: PAGE_PADDING + spacing.xs,
     height: BAR_HEIGHT,
     justifyContent: 'center',
     zIndex: 3,
   },
   backText: {fontSize: 16, color: colors.textOnPrimary},
-  heading: {...typography.title, color: colors.textPrimary, marginBottom: spacing.sm},
+  heading: {
+    ...typography.title,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.xs, // thụt nhẹ để chữ thẳng hàng với nội dung trong thẻ
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
