@@ -6,14 +6,14 @@
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint .",
-    "start": "react-native start",
+    "start": "bash scripts/with-node.sh react-native start",
     "test": "jest",
     "subs": "bash scripts/pull-subs.sh",
-    "start:dev": "react-native start",
-    "start:work": "pnpm --dir packages/electro-go-work start:module",
-    "start:sale": "pnpm --dir packages/electro-go-sale start:module",
-    "solo:work": "pnpm --dir packages/electro-go-work solo",
-    "solo:sale": "pnpm --dir packages/electro-go-sale solo",
+    "start:dev": "bash scripts/with-node.sh react-native start",
+    "start:work": "bash scripts/with-node.sh pnpm --dir packages/electro-go-work start:module",
+    "start:sale": "bash scripts/with-node.sh pnpm --dir packages/electro-go-sale start:module",
+    "solo:work": "bash scripts/with-node.sh pnpm --dir packages/electro-go-work solo",
+    "solo:sale": "bash scripts/with-node.sh pnpm --dir packages/electro-go-sale solo",
     "build:android": "bash scripts/build-android.sh",
     "build:ios": "bash scripts/build-ios.sh",
     "typecheck": "tsc --noEmit",
@@ -65,6 +65,6 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">= 22.11.0"
+    "node": ">= 22.12.0"
   }
 }
