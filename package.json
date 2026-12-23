@@ -14,6 +14,8 @@
     "start:sale": "bash scripts/with-node.sh pnpm --dir packages/electro-go-sale start:module",
     "solo:work": "bash scripts/with-node.sh pnpm --dir packages/electro-go-work solo",
     "solo:sale": "bash scripts/with-node.sh pnpm --dir packages/electro-go-sale solo",
+    "build:work": "bash scripts/with-node.sh pnpm --dir packages/electro-go-work build",
+    "build:sale": "bash scripts/with-node.sh pnpm --dir packages/electro-go-sale build",
     "build:android": "bash scripts/build-android.sh",
     "build:ios": "bash scripts/build-ios.sh",
     "typecheck": "tsc --noEmit",
